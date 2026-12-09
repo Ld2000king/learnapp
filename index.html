@@ -144,6 +144,12 @@ h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
 .toast.in{transform:none;opacity:1}.toast small{color:#c9c4bc}
 @media(max-width:760px){.lvl{grid-template-columns:1fr;gap:12px}.achs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.achs{grid-template-columns:1fr}}
+.lad{display:none;margin-top:16px;border-radius:24px;background:var(--bg);box-shadow:inset 0 2px 6px rgba(0,0,0,.08);padding:16px}.lad.on{display:block}
+.lad h4{margin:0 0 10px;font-size:17px;font-weight:800}
+.step{padding:12px 16px;border-radius:18px;background:var(--card);box-shadow:0 6px 16px var(--psh);margin-bottom:10px;line-height:1.7;white-space:pre-wrap;overflow-x:auto}
+.step .lab{display:inline-block;font-weight:800;color:var(--acc);margin-inline-end:6px}
+.step .katex,.msg .katex{direction:ltr;unicode-bidi:isolate}
+.step .katex-display{margin:.4em 0;overflow-x:auto;overflow-y:hidden;direction:ltr}
 .tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .tp{display:grid;gap:8px;text-align:start;border:0;cursor:pointer;border-radius:24px;padding:16px 18px;transition:transform .4s var(--spring)}
 .tp:hover{transform:translateY(-3px)}.tp:active{transform:scale(.97)}
@@ -338,7 +344,7 @@ let P={st:{},mix:null,recent:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.st)P=Object.assign(P,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 try{const t=localStorage.getItem(KEY+'.theme');if(t)root.dataset.theme=t}catch(e){}
-let TOP={},SUB={},TYP={},TL={},topic='',ITEMS=[],EX={},BY={},filter='all',year='',cur=null;
+let HELP={},LADS={},TOP={},SUB={},TYP={},TL={},topic='',ITEMS=[],EX={},BY={},filter='all',year='',cur=null;
 const yearOf=it=>EX[it.exam].t.slice(0,4);
 const label=it=>EX[it.exam].t+' · שאלה '+it.n;
 const st=id=>(P.st[id]||{}).s||'';
@@ -396,12 +402,14 @@ function qBlock(it,pre){
  <div class="acts">
   <button class="pill btn" data-a="sol" data-id="${it.id}">הצג פתרון</button>
   <button class="pill btn dark" data-a="cam" data-id="${it.id}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>צלם ובדוק</button>
-  <button class="pill btn" data-a="help" data-id="${it.id}" style="color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/></svg>עזרה</button>
+  <button class="pill btn" data-a="help" data-id="${it.id}" style="color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/></svg>שאל את Gemini</button>
+  ${HELP[it.id]?`<button class="pill btn" data-a="lad" data-id="${it.id}" style="color:var(--ok)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4h12M6 10h12M6 16h8"/></svg>עזרה מוכנה</button>`:''}
   <button class="pill btn" data-a="right" data-id="${it.id}" style="color:var(--ok)">✓ פתרתי נכון</button>
   <button class="pill btn" data-a="wrong" data-id="${it.id}" style="color:var(--bad)">✗ טעיתי</button>
   ${pre||''}
  </div>
  <div class="chk" id="chk-${it.id}"></div>
+ <div class="lad" id="lad-${it.id}"></div>
  <div class="tut" id="tut-${it.id}"></div>
  <div class="sol" id="sol-${it.id}"><h4>הפתרון הרשמי</h4><div class="paper" data-sol="${it.id}"></div></div>`;
 }
@@ -445,6 +453,8 @@ document.addEventListener('click',e=>{
   else if(a==='cam'){camFor=id;$('#cam').value='';$('#cam').click()}
   else if(a==='ai')runCheck(id);
   else if(a==='help')openTutor(id);
+  else if(a==='lad')openLad(id);
+  else if(a==='ladn')ladNext(id);
   else if(a==='ask')ask(id,b.dataset.ask);
   else if(a==='apply'){mark(id,b.dataset.s)}
  }
@@ -589,7 +599,7 @@ let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$
 $('#instBtn').addEventListener('click',()=>{if(dp){dp.prompt();dp=null;$('#instBtn').hidden=true}});
 
 /* boot */
-fetch('data.json').then(r=>r.json()).then(d=>{
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('help.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,hp])=>{HELP=hp||{};
  ITEMS=d.items;EX=d.exams;TOP=d.topics||{};SUB=d.subs||{};TYP=d.types||{};TL=Object.assign({},TOP,TYP);Object.entries(SUB).forEach(([k,v])=>TL[k]=v.l);
  $('#topicSel').insertAdjacentHTML('beforeend',topicOptions());ITEMS.forEach(it=>BY[it.id]=it);
  Object.values(EX).forEach(e=>{const m=e.d.match(/(\d+)\.(\d+)\.(\d+)/);e.sort=m?+(m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')):20230000});
@@ -654,6 +664,17 @@ function renderLevel(){const el=$('#lvl');if(!el||!ITEMS.length)return;const r=n
 function renderAch(){const el=$('#achs');if(!el)return;
  el.innerHTML=ACH.map(([id,ic,n,d])=>{const on=!!P.ach[id];return `<div class="ach${on?' on':''}"><span class="tic">${esc(ic)}</span><span><b>${esc(n)}</b><small>${esc(d)}</small></span></div>`}).join('');
  $('#achN').textContent=`${Object.keys(P.ach).length} מתוך ${ACH.length} נפתחו · רמה ${lvl()}: ${LV[lvl()-1]}`}
+/* ready-made help ladder (offline) */
+const LSTEPS=['רמז','איך ניגשים','פתרון מלא'];
+function openLad(id){const el=$('#lad-'+id);if(!el)return;const on=!el.classList.contains('on');el.classList.toggle('on',on);if(on){renderLad(id);el.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function ladNext(id){LADS[id]=Math.min(3,(LADS[id]||0)+1);renderLad(id);const s=$$('#lad-'+id+' .step');if(s.length)s[s.length-1].scrollIntoView({behavior:'smooth',block:'nearest'})}
+function renderLad(id){const h=HELP[id],el=$('#lad-'+id);if(!h||!el)return;const n=LADS[id]||0;
+ let html='<h4>עזרה מוכנה</h4><p class="note" style="margin:0 0 12px">שלב אחר שלב. תפתח רק כמה שצריך, ונסה להמשיך לבד.</p>';
+ if(n>=1)html+=`<div class="step"><span class="lab">רמז:</span>${esc(h.hint)}</div>`;
+ if(n>=2)html+=`<div class="step"><span class="lab">איך ניגשים:</span>${esc(h.how)}</div>`;
+ if(n>=3)html+=h.sol.map(x=>`<div class="step"><span class="lab">סעיף ${esc(x.p)}:</span>\n${esc(x.t)}</div>`).join('');
+ if(n<3)html+=`<button class="pill btn${n===2?' acc':''}" data-a="ladn" data-id="${id}">${n===0?'הצג רמז':n===1?'איך ניגשים?':'הצג פתרון מלא'}</button>`;
+ el.innerHTML=html;mathify(el)}
 /* AI tutor */
 const chats={},busy={};
 const QUICK=[['רמז קטן','תן לי רמז קטן להתחלה, בלי לפתור ובלי לגלות את התשובה.'],['איך מתחילים?','איך ניגשים לשאלה הזו? איזה נושא ואיזה כלים מהקורס רלוונטיים? בלי לפתור.'],['פתור והסבר','פתור את השאלה צעד אחר צעד והסבר למה עושים כל צעד.'],['שאלה דומה','תן לי שאלה דומה חדשה לתרגול באותו נושא, בלי פתרון. אחר כך אוכל לשלוח לך תשובה לבדיקה.']];
@@ -750,7 +771,7 @@ function renderKeys(msg){
  <div class="acts"><button class="pill btn acc" id="ksave">חבר</button>${G.key?`<button class="pill btn" id="kdel" style="color:var(--bad)">נתק ומחק מפתח</button>`:''}</div>
  <div id="kmodel" style="margin-top:14px"></div>
  <p class="note" id="kmsg">${msg?esc(msg):G.key?'מחובר ✓':''}</p>
- <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v10</p>`;
+ <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v11</p>`;
  $('#kshow').onclick=()=>{const i=$('#gkey');i.type=i.type==='password'?'text':'password'};
  $('#kform').onsubmit=e=>{e.preventDefault();$('#ksave').click()};
  $('#ksave').onclick=async()=>{const k=$('#gkey').value.trim();if(!k){$('#kmsg').textContent='הדבק קודם את המפתח.';return}
