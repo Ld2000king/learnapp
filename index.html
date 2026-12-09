@@ -461,7 +461,7 @@ $('#cam').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f||!camFor)return;const id=camFor;
  const blob=await shrink(f);shots[id]=blob;const url=URL.createObjectURL(blob);
  const box=$('#chk-'+id);box.classList.add('on');
- box.innerHTML=`<h4>הפתרון שלך</h4><div class="chkg"><img class="shot" src="${url}" alt="צילום הפתרון שלך"><div class="ver" id="ver-${id}">${hasKey()?`<p style="margin:0 0 12px">Gemini ישווה את הצילום לפתרון הרשמי ויגיד מה נכון ואיפה טעית.</p><button class="pill btn acc" data-a="ai" data-id="${id}">בדוק את הפתרון</button><button class="pill btn" data-a="cam" data-id="${id}" style="margin-inline-start:8px">צילום אחר</button>`:`<p style="margin:0 0 12px">לבדיקה אוטומטית צריך לחבר מפתח Gemini חינמי. בינתיים, השוו את הצילום לפתרון הרשמי שנפתח למטה וסמנו ✓ או ✗.</p><button class="pill btn acc" data-a="keys">חיבור Gemini</button>`}</div></div>`;
+ box.innerHTML=`<h4>הפתרון שלך</h4><div class="chkg"><img class="shot" src="${url}" alt="צילום הפתרון שלך"><div class="ver" id="ver-${id}">${hasKey()?`<p style="margin:0 0 12px">Gemini יפתור את השאלה בעצמו, יבדוק את הצילום ויגיד מה נכון ואיפה טעית.</p><button class="pill btn acc" data-a="ai" data-id="${id}">בדוק את הפתרון</button><button class="pill btn" data-a="cam" data-id="${id}" style="margin-inline-start:8px">צילום אחר</button>`:`<p style="margin:0 0 12px">לבדיקה אוטומטית צריך לחבר מפתח Gemini חינמי. בינתיים, השוו את הצילום לפתרון הרשמי שנפתח למטה וסמנו ✓ או ✗.</p><button class="pill btn acc" data-a="keys">חיבור Gemini</button>`}</div></div>`;
  if(!hasKey())toggleSol(id,true);
  box.scrollIntoView({behavior:'smooth',block:'start'});
 });
@@ -470,14 +470,13 @@ async function runCheck(id){
  const v=$('#ver-'+id),it=BY[id];if(!v||!shots[id])return;if(!hasKey()){openKeys();return}
  v.innerHTML=`<div class="vb">בודק…</div><div class="live" id="live-${id}">מעיין בשאלה, בפתרון הרשמי ובצילום שלך</div>`;
  try{
-  const qn=it.q.length;let sl=it.s;
-  const blobs=await Promise.all([...it.q,...sl].map(([f])=>fetch('img/'+f).then(r=>r.blob())));
+  const qn=it.q.length;
+  const blobs=await Promise.all(it.q.map(([f])=>fetch('img/'+f).then(r=>r.blob())));
   blobs.push(shots[id]);
   const prompt=`אתה בודק מבחנים בקורס הסתברות (20021). מצורפות תמונות בסדר הזה:
 1) ${qn} תמונות של נוסח השאלה (מבחן: ${EX[it.exam].t}, שאלה ${it.n}).
-2) ${sl.length} תמונות של הפתרון הרשמי.
-3) תמונה אחרונה: צילום של הפתרון בכתב יד של הסטודנט.
-המשימה: השווה את הפתרון של הסטודנט לפתרון הרשמי, סעיף אחר סעיף. הסטודנט אולי פתר רק חלק מהסעיפים — בדוק רק מה שהוא כתב. תשובה שקולה מתמטית נחשבת נכונה גם אם בדרך אחרת. אם הצילום לא קריא או לא קשור לשאלה, החזר unreadable.
+2) תמונה אחרונה: צילום של הפתרון בכתב יד של הסטודנט.
+המשימה: פתור את השאלה בעצמך בזהירות, ואז בדוק את הפתרון של הסטודנט סעיף אחר סעיף מול הפתרון שלך. הסטודנט אולי פתר רק חלק מהסעיפים — בדוק רק מה שהוא כתב. תשובה שקולה מתמטית נחשבת נכונה גם אם בדרך אחרת. אם הצילום לא קריא או לא קשור לשאלה, החזר unreadable.
 החזר JSON בלבד, בעברית, במבנה:
 {"verdict":"correct|partial|incorrect|unreadable","score":0-100,"summary":"משפט או שניים","parts":[{"part":"א","ok":true,"note":"הסבר קצר; אם שגוי — מה הטעות ומה התשובה הנכונה"}],"tip":"טיפ אחד לשיפור"}`;
   const txt=await gem([{role:'user',parts:[{text:prompt},...await parts(blobs)]}],true,t=>{const l=$('#live-'+id);if(l)l.textContent='Gemini כותב…'});
@@ -657,10 +656,10 @@ function renderAch(){const el=$('#achs');if(!el)return;
  $('#achN').textContent=`${Object.keys(P.ach).length} מתוך ${ACH.length} נפתחו · רמה ${lvl()}: ${LV[lvl()-1]}`}
 /* AI tutor */
 const chats={},busy={};
-const QUICK=[['רמז קטן','תן לי רמז קטן להתחלה, בלי לפתור ובלי לגלות את התשובה.'],['איך מתחילים?','איך ניגשים לשאלה הזו? איזה נושא ואיזה כלים מהקורס רלוונטיים? בלי לפתור.'],['הסבר את הפתרון','הסבר לי את הפתרון הרשמי צעד אחר צעד, ולמה עושים כל צעד.'],['שאלה דומה','תן לי שאלה דומה חדשה לתרגול באותו נושא, בלי פתרון. אחר כך אוכל לשלוח לך תשובה לבדיקה.']];
+const QUICK=[['רמז קטן','תן לי רמז קטן להתחלה, בלי לפתור ובלי לגלות את התשובה.'],['איך מתחילים?','איך ניגשים לשאלה הזו? איזה נושא ואיזה כלים מהקורס רלוונטיים? בלי לפתור.'],['פתור והסבר','פתור את השאלה צעד אחר צעד והסבר למה עושים כל צעד.'],['שאלה דומה','תן לי שאלה דומה חדשה לתרגול באותו נושא, בלי פתרון. אחר כך אוכל לשלוח לך תשובה לבדיקה.']];
 function openTutor(id){
  const t=$('#tut-'+id);if(!t)return;const on=!t.classList.contains('on');t.classList.toggle('on',on);
- if(on&&!t.innerHTML){t.innerHTML=`<h4>עזרה מ-Gemini</h4><p class="note" style="margin:0">${hasKey()?'Gemini רואה את השאלה ואת הפתרון הרשמי. בקש רמז אם אתה רוצה לפתור לבד.':'כדי להשתמש בעוזר צריך לחבר מפתח Gemini חינמי. <button class="pill btn acc" data-a="keys" style="margin-top:8px">חיבור Gemini</button>'}</p><div class="msgs" id="msgs-${id}"></div><div class="chips">${QUICK.map(([l,q])=>`<button class="pill btn" data-a="ask" data-id="${id}" data-ask="${esc(q)}">${l}</button>`).join('')}</div><form class="askf" data-f="${id}"><input id="in-${id}" placeholder="שאל כל דבר על השאלה…" aria-label="שאלה לעוזר" autocomplete="off"><button class="pill btn dark" aria-label="שלח">שלח</button></form>`;
+ if(on&&!t.innerHTML){t.innerHTML=`<h4>עזרה מ-Gemini</h4><p class="note" style="margin:0">${hasKey()?'Gemini רואה את השאלה ופותר בעצמו. בקש רמז אם אתה רוצה לפתור לבד.':'כדי להשתמש בעוזר צריך לחבר מפתח Gemini חינמי. <button class="pill btn acc" data-a="keys" style="margin-top:8px">חיבור Gemini</button>'}</p><div class="msgs" id="msgs-${id}"></div><div class="chips">${QUICK.map(([l,q])=>`<button class="pill btn" data-a="ask" data-id="${id}" data-ask="${esc(q)}">${l}</button>`).join('')}</div><form class="askf" data-f="${id}"><input id="in-${id}" placeholder="שאל כל דבר על השאלה…" aria-label="שאלה לעוזר" autocomplete="off"><button class="pill btn dark" aria-label="שלח">שלח</button></form>`;
   t.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=$('#in-'+id);const v=i.value.trim();if(v){i.value='';ask(id,v)}});}
  if(on)t.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -672,10 +671,10 @@ async function ask(id,q){
  const c=chats[id]||(chats[id]=[]);c.push({role:'user',content:q});bubble(id,'user',q);
  const a=bubble(id,'assistant','חושב…');const box=$('#msgs-'+id);box.scrollTop=box.scrollHeight;
  try{
-  if(!ctxImgs[id])ctxImgs[id]=await Promise.all([...it.q,...it.s].map(([f])=>fetch('img/'+f).then(r=>r.blob())));
+  if(!ctxImgs[id])ctxImgs[id]=await Promise.all(it.q.map(([f])=>fetch('img/'+f).then(r=>r.blob())));
   const sys=`אתה מתרגל (TA) סבלני בקורס הסתברות 20021 במכון הטכנולוגי חולון. הסטודנט מתכונן למבחן.
-מצורפות תמונות: ${it.q.length} של נוסח השאלה (${EX[it.exam].t}, שאלה ${it.n}) ו-${it.s.length} של הפתרון הרשמי (לרוב בכתב יד).
-כללים: ענה בעברית, קצר וממוקד. כשמבקשים רמז — אל תגלה את התשובה. נוסחאות כתוב ב-LaTeX בין $...$ (או $$...$$ לשורה נפרדת). אם הפתרון הרשמי נראה שגוי או לא קריא, אמור זאת.`;
+מצורפות ${it.q.length} תמונות של נוסח השאלה (${EX[it.exam].t}, שאלה ${it.n}). אין לך פתרון רשמי — פתור בעצמך בזהירות ובדוק את החישובים.
+כללים: ענה בעברית, קצר וממוקד. כשמבקשים רמז — אל תגלה את התשובה. נוסחאות כתוב ב-LaTeX בין $...$ (או $$...$$ לשורה נפרדת).`;
   const img=await parts(ctxImgs[id]);
   const contents=c.map((m,i)=>i===0?{role:'user',parts:[{text:sys+'\n\nהשאלה של הסטודנט: '+m.content},...img]}:{role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]});
   const out=await gem(contents,false,t=>{a.textContent=t;box.scrollTop=box.scrollHeight});
@@ -687,7 +686,7 @@ async function ask(id,q){
 const GK=KEY+'.gemini';
 let G={key:'',model:''};try{G=Object.assign(G,JSON.parse(localStorage.getItem(GK)||'{}'))}catch(e){}
 const hasKey=()=>!!G.key;
-const saveG=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}document.body.classList.toggle('ai',hasKey());if(hasKey())$$('.tut>.note').forEach(n=>n.textContent='Gemini רואה את השאלה ואת הפתרון הרשמי. בקש רמז אם אתה רוצה לפתור לבד.')};
+const saveG=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}document.body.classList.toggle('ai',hasKey());if(hasKey())$$('.tut>.note').forEach(n=>n.textContent='Gemini רואה את השאלה ופותר בעצמו. בקש רמז אם אתה רוצה לפתור לבד.')};
 saveG();
 const API='https://generativelanguage.googleapis.com/v1beta/';
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
@@ -751,7 +750,7 @@ function renderKeys(msg){
  <div class="acts"><button class="pill btn acc" id="ksave">חבר</button>${G.key?`<button class="pill btn" id="kdel" style="color:var(--bad)">נתק ומחק מפתח</button>`:''}</div>
  <div id="kmodel" style="margin-top:14px"></div>
  <p class="note" id="kmsg">${msg?esc(msg):G.key?'מחובר ✓':''}</p>
- <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v9</p>`;
+ <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v10</p>`;
  $('#kshow').onclick=()=>{const i=$('#gkey');i.type=i.type==='password'?'text':'password'};
  $('#kform').onsubmit=e=>{e.preventDefault();$('#ksave').click()};
  $('#ksave').onclick=async()=>{const k=$('#gkey').value.trim();if(!k){$('#kmsg').textContent='הדבק קודם את המפתח.';return}
