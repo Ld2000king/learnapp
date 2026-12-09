@@ -591,21 +591,28 @@ saveG();
 const API='https://generativelanguage.googleapis.com/v1beta/';
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 async function parts(blobs){return Promise.all(blobs.map(async b=>({inline_data:{mime_type:b.type||'image/jpeg',data:await b64(b)}})))}
-function gemErr(e){const s=e&&e.status;return s===400||s===401||s===403?'מפתח ה-Gemini לא תקין. אפשר לעדכן אותו בהגדרות (⚙ למטה).':s===429?'הגעת למגבלת השימוש החינמית של Gemini לרגע. נסה שוב בעוד דקה.':s===404?'המודל שנבחר לא זמין. בחר מודל אחר בהגדרות.':'משהו השתבש בחיבור ל-Gemini. נסה שוב.'}
-async function gem(contents,json){
- const r=await fetch(API+'models/'+encodeURIComponent(G.model||'gemini-2.5-flash')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':G.key},body:JSON.stringify({contents,generationConfig:json?{responseMimeType:'application/json',temperature:.2}:{temperature:.4}})});
- if(!r.ok){const e=new Error('gemini '+r.status);e.status=r.status;throw e}
- const d=await r.json();const p=((d.candidates||[])[0]||{}).content;
+function gemErr(e){const st=e&&e.status,d=e&&e.detail?` (${st||''} ${String(e.detail).slice(0,160)})`:(st?` (${st})`:'');
+ const m=st===400&&/API key|API_KEY/i.test(e.detail||'')||st===401||st===403?'מפתח ה-Gemini לא תקין או חסום. אפשר לעדכן אותו בהגדרות (⚙ למטה).':st===429?'הגעת למגבלת השימוש החינמית של Gemini. נסה שוב בעוד דקה, או בחר מודל Flash אחר בהגדרות.':st===404?'המודל שנבחר לא זמין. בחר מודל אחר בהגדרות (⚙ למטה).':st===503||st===500?'השרתים של Gemini עמוסים כרגע. נסה שוב בעוד רגע.':st===-1?'אין חיבור ל-Gemini (בדוק אינטרנט, או חוסם פרסומות שחוסם את googleapis.com).':st===0?'Gemini לא החזיר תשובה לשאלה הזו. נסה לנסח אחרת או לבחור מודל אחר.':'משהו השתבש בחיבור ל-Gemini.';
+ return m+d}
+async function gem(contents,json,model,tries=2){
+ let r;
+ try{r=await fetch(API+'models/'+encodeURIComponent(model||G.model||'gemini-2.5-flash')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':G.key},body:JSON.stringify({contents,generationConfig:json?{responseMimeType:'application/json',temperature:.2}:{temperature:.4}})})}
+ catch(_){const e=new Error('net');e.status=-1;throw e}
+ if(!r.ok){
+  if((r.status===503||r.status===500)&&tries>1){await new Promise(z=>setTimeout(z,1500));return gem(contents,json,model,tries-1)}
+  let msg='';try{msg=((await r.json()).error||{}).message||''}catch(_){}
+  const e=new Error('gemini '+r.status);e.status=r.status;e.detail=msg;throw e}
+ const d=await r.json();const c=(d.candidates||[])[0]||{};const p=c.content;
  const t=((p&&p.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
- if(!t){const e=new Error('empty');e.status=0;throw e}return t;
+ if(!t){const e=new Error('empty');e.status=0;e.detail=c.finishReason||(d.promptFeedback&&d.promptFeedback.blockReason)||'';throw e}return t;
 }
 async function listModels(key){
  const r=await fetch(API+'models?pageSize=1000',{headers:{'x-goog-api-key':key}});
  if(!r.ok){const e=new Error('list');e.status=r.status;throw e}
  const d=await r.json();
- const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(m.name)&&!/embed|tts|image|live|audio|aqa|learnlm|robotics|computer/i.test(m.name)).map(m=>({id:m.name.replace('models/',''),label:m.displayName||m.name}));
+ const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(m.name)&&!/embed|tts|image|live|audio|aqa|learnlm|robotics|computer|native|veo|thinking|nano|banana/i.test(m.name)).map(m=>({id:m.name.replace('models/',''),label:m.displayName||m.name}));
  const ver=id=>{const m=id.match(/(\d+(?:\.\d+)?)/);return m?+m[1]:0};
- const rank=id=>(/flash/.test(id)&&!/lite/.test(id)?3:/flash/.test(id)?2:/pro/.test(id)?1:0)*100+ver(id)*10-(/preview|exp/.test(id)?5:0);
+ const rank=id=>(/flash/.test(id)&&!/lite/.test(id)?3:/flash/.test(id)?2:/pro/.test(id)?1:0)*100+ver(id)*10-(/preview|exp/.test(id)?1000:0)+(/latest/.test(id)?-1:0);
  return ms.sort((a,b)=>rank(b.id)-rank(a.id));
 }
 function openKeys(){renderKeys();$('#keys').classList.add('on');setTimeout(()=>{const i=$('#gkey');if(i&&!G.key)i.focus()},50)}
@@ -622,15 +629,19 @@ function renderKeys(msg){
  $('#kform').onsubmit=e=>{e.preventDefault();$('#ksave').click()};
  $('#ksave').onclick=async()=>{const k=$('#gkey').value.trim();if(!k){$('#kmsg').textContent='הדבק קודם את המפתח.';return}
   $('#kmsg').textContent='בודק את המפתח…';
-  try{const ms=await listModels(k);G.key=k;if(!G.model||!ms.some(m=>m.id===G.model))G.model=(ms[0]||{}).id||'gemini-2.5-flash';saveG();renderKeys('מחובר ✓ אפשר להתחיל.');showModels(ms)}
+  try{const ms=await listModels(k);G.key=k;if(!G.model||!ms.some(m=>m.id===G.model))G.model=(ms[0]||{}).id||'gemini-2.5-flash';saveG();renderKeys('המפתח תקין. בודק את המודל…');showModels(ms);testModel()}
   catch(e){$('#kmsg').textContent=e.status===400||e.status===403||e.status===401?'המפתח לא תקין. בדוק שהעתקת את כולו.':'לא הצלחתי להתחבר לגוגל. בדוק אינטרנט ונסה שוב.'}};
  const del=$('#kdel');if(del)del.onclick=()=>{G={key:'',model:''};saveG();renderKeys('המפתח נמחק מהדפדפן.')};
  if(G.key)listModels(G.key).then(showModels).catch(()=>{});
 }
+async function testModel(){const el=$('#kmsg');if(el)el.textContent='בודק את המודל…';
+ try{await gem([{role:'user',parts:[{text:'ענה רק במילה: תקין'}]}],false);if($('#kmsg'))$('#kmsg').textContent='מחובר ✓ המודל '+G.model+' עונה. אפשר להתחיל.'}
+ catch(e){if($('#kmsg'))$('#kmsg').textContent=gemErr(e)}}
 function showModels(ms){
  const el=$('#kmodel');if(!el||!ms.length)return;
  el.innerHTML=`<label style="display:block;font-weight:700;margin-bottom:6px" for="gmodel">מודל</label><select class="pill sel" id="gmodel" style="width:100%">${ms.map(m=>`<option value="${esc(m.id)}"${m.id===G.model?' selected':''}>${esc(m.label)} · ${esc(m.id)}</option>`).join('')}</select><p class="note">מומלץ מודל Flash: מהיר ועם מכסה חינמית גדולה יותר.</p>`;
- $('#gmodel').onchange=e=>{G.model=e.target.value;saveG()};
+ $('#gmodel').onchange=e=>{G.model=e.target.value;saveG();testModel()};
+ el.insertAdjacentHTML('beforeend','<button class="pill btn" id="ktest" style="margin-top:8px">בדוק חיבור</button>');$('#ktest').onclick=testModel;
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-a=keys]'))openKeys();else if(e.target.closest('#keysX')||e.target.id==='keys')$('#keys').classList.remove('on')});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#keys').classList.remove('on')});
