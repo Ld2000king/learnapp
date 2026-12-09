@@ -725,7 +725,7 @@ function renderKeys(msg){
  <div class="acts"><button class="pill btn acc" id="ksave">חבר</button>${G.key?`<button class="pill btn" id="kdel" style="color:var(--bad)">נתק ומחק מפתח</button>`:''}</div>
  <div id="kmodel" style="margin-top:14px"></div>
  <p class="note" id="kmsg">${msg?esc(msg):G.key?'מחובר ✓':''}</p>
- <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p>`;
+ <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v6</p>`;
  $('#kshow').onclick=()=>{const i=$('#gkey');i.type=i.type==='password'?'text':'password'};
  $('#kform').onsubmit=e=>{e.preventDefault();$('#ksave').click()};
  $('#ksave').onclick=async()=>{const k=$('#gkey').value.trim();if(!k){$('#kmsg').textContent='הדבק קודם את המפתח.';return}
