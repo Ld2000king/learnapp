@@ -147,7 +147,9 @@ h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
   <button class="pill mode" data-go="mix"><svg class="ic" viewBox="-8 -8 70 70"><rect x="4" y="4" width="46" height="46" rx="14" fill="var(--clay)" filter="url(#puffs)"/></svg><h3>מבחן מיקס</h3><p>מחולל מבחן אקראי: כל שאלה ממבחן אחר, עם שעון ודף סיכום בסוף.</p></button>
   <button class="pill mode" data-go="progress"><svg class="ic" viewBox="-8 -8 70 70"><path fill-rule="evenodd" fill="var(--clay)" filter="url(#puffs)" d="M3 27a24 24 0 1 0 48 0a24 24 0 1 0-48 0zM17 27a10 10 0 1 0 20 0a10 10 0 1 0-20 0z"/></svg><h3>התקדמות</h3><p>מפה של כל השאלות לפי מבחן. רואים מה פתרתם, מה טעיתם ומה נשאר.</p></button>
  </div>
- <div class="card" style="margin-top:18px"><h2>תרגול לפי נושא</h2><p class="mute" style="margin:0">בחרו נושא כדי לקבל רק שאלות ממנו. הפס מראה כמה מהן כבר פתרתם נכון.</p><div class="tps" id="tps"></div></div>
+ <div class="card" style="margin-top:18px"><h2>תרגול לפי נושא</h2><p class="mute" style="margin:0">בחרו נושא כדי לקבל רק שאלות ממנו. הפס מראה כמה מהן כבר פתרתם נכון.</p><div class="tps" id="tps"></div>
+  <h3 style="margin:22px 0 0;font-size:19px;font-weight:800">התפלגויות בדידות לפי סוג</h3><div class="tps" id="subs"></div></div>
+ <div class="card" style="margin-top:18px"><h2>סוגי שאלות חוזרים</h2><p class="mute" style="margin:0">תבניות שחוזרות כמעט בכל מבחן. כדאי לתרגל כל אחת עד שהיא אוטומטית.</p><div class="tps" id="typs"></div></div>
 </section>
 
 <style>
@@ -318,7 +320,7 @@ let P={st:{},mix:null,recent:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.st)P=Object.assign(P,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 try{const t=localStorage.getItem(KEY+'.theme');if(t)root.dataset.theme=t}catch(e){}
-let TOP={},topic='',ITEMS=[],EX={},BY={},filter='all',year='',cur=null;
+let TOP={},SUB={},TYP={},TL={},topic='',ITEMS=[],EX={},BY={},filter='all',year='',cur=null;
 const yearOf=it=>EX[it.exam].t.slice(0,4);
 const label=it=>EX[it.exam].t+' · שאלה '+it.n;
 const st=id=>(P.st[id]||{}).s||'';
@@ -371,7 +373,7 @@ const imgs=(arr,alt)=>arr.map(([f,w,h])=>`<img src="img/${esc(f)}" width="${w}" 
 function qBlock(it,pre){
  const s=st(it.id);
  return `<div class="qhead"><span class="pill tag"><span class="st ${s}"></span>${esc(label(it))}</span><span class="mute" style="font-size:14px">${LBL[s]}</span></div>
- ${(it.topics||[]).length?`<div class="qtp">${it.topics.map(t=>`<span>${esc(TOP[t]||t)}</span>`).join('')}</div>`:''}
+ ${(it.topics||[]).length?`<div class="qtp">${it.topics.map(t=>`<span>${esc(TL[t]||t)}</span>`).join('')}</div>`:''}
  <div class="paper">${imgs(it.q,'שאלה')}</div>
  <div class="acts">
   <button class="pill btn" data-a="sol" data-id="${it.id}">הצג פתרון</button>
@@ -394,9 +396,12 @@ $$('[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;$$(
 $('#yearSel').addEventListener('change',e=>{year=e.target.value;nextQ();renderQ()});
 $('#topicSel').addEventListener('change',e=>{topic=e.target.value;nextQ();renderQ()});
 function pickTopic(t){topic=t;$('#topicSel').value=t;filter='all';$$('[data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));nextQ();go('practice');renderQ()}
-function renderTopics(){const el=$('#tps');if(!el)return;
- el.innerHTML=Object.entries(TOP).map(([k,l])=>{const its=ITEMS.filter(it=>(it.topics||[]).includes(k));if(!its.length)return '';const c=counts(its);
+function tpCards(map){return Object.entries(map).map(([k,l])=>{const its=ITEMS.filter(it=>(it.topics||[]).includes(k));if(!its.length)return '';const c=counts(its);
   return `<button class="pill tp" data-tp="${k}"><b>${esc(l)}</b><span>${its.length} שאלות · ${c.right} נכון${c.wrong?` · ${c.wrong} לחזרה`:''}</span><div class="bar"><i style="width:${c.right/its.length*100}%;background:var(--ok)"></i><i style="width:${c.wrong/its.length*100}%;background:var(--bad)"></i></div></button>`}).join('')}
+function renderTopics(){const el=$('#tps');if(!el)return;el.innerHTML=tpCards(TOP);
+ $('#subs').innerHTML=tpCards(Object.fromEntries(Object.entries(SUB).map(([k,v])=>[k,v.l])));$('#typs').innerHTML=tpCards(TYP)}
+function topicOptions(){const g=(lab,m)=>`<optgroup label="${esc(lab)}">${Object.entries(m).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</optgroup>`;
+ return g('נושאים',TOP)+g('התפלגויות בדידות',Object.fromEntries(Object.entries(SUB).map(([k,v])=>[k,v.l])))+g('סוגי שאלות',TYP)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(b)pickTopic(b.dataset.tp)});
 
 function mark(id,s){P.st[id]={s,t:Date.now()};save();refreshTags(id)}
@@ -481,7 +486,7 @@ function renderMix(keep){
  if(!m){
   top.innerHTML=`<h2>מבחן מיקס</h2><p class="mute" style="margin:0">כל שאלה נלקחת ממבחן אחר ומשנה אחרת ככל האפשר. בחרו כמה שאלות:</p>
   <div class="mixset">${[3,4,5,6].map(n=>`<button class="pill btn${n===5?' on':''}" data-mn="${n}">${n} שאלות</button>`).join('')}
-  <select class="pill sel" id="mxTopic" aria-label="נושא למבחן"><option value="">כל הנושאים</option>${Object.entries(TOP).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select>
+  <select class="pill sel" id="mxTopic" aria-label="נושא למבחן"><option value="">כל הנושאים</option>${topicOptions()}</select>
   <button class="pill btn" id="mxNew" aria-pressed="false">רק שאלות שלא פתרתי</button>
   <button class="pill btn acc" id="mxGo">צור מבחן ←</button></div>`;
   body.innerHTML='';let n=5,onlyNew=false;
@@ -564,8 +569,8 @@ $('#instBtn').addEventListener('click',()=>{if(dp){dp.prompt();dp=null;$('#instB
 
 /* boot */
 fetch('data.json').then(r=>r.json()).then(d=>{
- ITEMS=d.items;EX=d.exams;TOP=d.topics||{};
- $('#topicSel').insertAdjacentHTML('beforeend',Object.entries(TOP).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join(''));ITEMS.forEach(it=>BY[it.id]=it);
+ ITEMS=d.items;EX=d.exams;TOP=d.topics||{};SUB=d.subs||{};TYP=d.types||{};TL=Object.assign({},TOP,TYP);Object.entries(SUB).forEach(([k,v])=>TL[k]=v.l);
+ $('#topicSel').insertAdjacentHTML('beforeend',topicOptions());ITEMS.forEach(it=>BY[it.id]=it);
  Object.values(EX).forEach(e=>{const m=e.d.match(/(\d+)\.(\d+)\.(\d+)/);e.sort=m?+(m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')):20230000});
  const yrs=[...new Set(ITEMS.map(yearOf))].sort().reverse();
  $('#yearSel').insertAdjacentHTML('beforeend',yrs.map(y=>`<option value="${y}">${y}</option>`).join(''));
