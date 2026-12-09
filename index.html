@@ -129,6 +129,15 @@ h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
 .mode:hover{transform:translateY(-4px)}.mode:active{transform:scale(.97)}
 .mode h3{margin:0;font-size:22px;font-weight:800}.mode p{margin:0;color:var(--mute);font-size:15px}
 .mode .ic{width:54px;height:54px}
+.tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.tp{display:grid;gap:8px;text-align:start;border:0;cursor:pointer;border-radius:24px;padding:16px 18px;transition:transform .4s var(--spring)}
+.tp:hover{transform:translateY(-3px)}.tp:active{transform:scale(.97)}
+.tp b{font-size:16px;font-weight:800;line-height:1.25}.tp span{font-size:13px;color:var(--mute)}
+.tp .bar{height:8px}
+.qtp{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}.qtp span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--mute)}
+@media(max-width:760px){.tps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.tps{grid-template-columns:1fr}}
+@media(max-width:760px){.tp{padding:14px}.tp b{font-size:15px}}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.modes{grid-template-columns:1fr}}
 </style>
 <section class="view wrap" id="v-home">
@@ -138,6 +147,7 @@ h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
   <button class="pill mode" data-go="mix"><svg class="ic" viewBox="-8 -8 70 70"><rect x="4" y="4" width="46" height="46" rx="14" fill="var(--clay)" filter="url(#puffs)"/></svg><h3>מבחן מיקס</h3><p>מחולל מבחן אקראי: כל שאלה ממבחן אחר, עם שעון ודף סיכום בסוף.</p></button>
   <button class="pill mode" data-go="progress"><svg class="ic" viewBox="-8 -8 70 70"><path fill-rule="evenodd" fill="var(--clay)" filter="url(#puffs)" d="M3 27a24 24 0 1 0 48 0a24 24 0 1 0-48 0zM17 27a10 10 0 1 0 20 0a10 10 0 1 0-20 0z"/></svg><h3>התקדמות</h3><p>מפה של כל השאלות לפי מבחן. רואים מה פתרתם, מה טעיתם ומה נשאר.</p></button>
  </div>
+ <div class="card" style="margin-top:18px"><h2>תרגול לפי נושא</h2><p class="mute" style="margin:0">בחרו נושא כדי לקבל רק שאלות ממנו. הפס מראה כמה מהן כבר פתרתם נכון.</p><div class="tps" id="tps"></div></div>
 </section>
 
 <style>
@@ -182,6 +192,7 @@ h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
   <button class="pill btn on" data-f="all">כל השאלות</button>
   <button class="pill btn" data-f="new">עוד לא פתרתי</button>
   <button class="pill btn" data-f="wrong">טעיתי בהן</button>
+  <select class="pill sel" id="topicSel" aria-label="נושא"><option value="">כל הנושאים</option></select>
   <select class="pill sel" id="yearSel" aria-label="שנה"><option value="">כל השנים</option></select>
  </div>
  <div class="card" id="pcard"></div>
@@ -307,7 +318,7 @@ let P={st:{},mix:null,recent:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.st)P=Object.assign(P,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 try{const t=localStorage.getItem(KEY+'.theme');if(t)root.dataset.theme=t}catch(e){}
-let ITEMS=[],EX={},BY={},filter='all',year='',cur=null;
+let TOP={},topic='',ITEMS=[],EX={},BY={},filter='all',year='',cur=null;
 const yearOf=it=>EX[it.exam].t.slice(0,4);
 const label=it=>EX[it.exam].t+' · שאלה '+it.n;
 const st=id=>(P.st[id]||{}).s||'';
@@ -343,12 +354,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 /* stats */
 function counts(list=ITEMS){const c={right:0,wrong:0,seen:0,new:0};list.forEach(it=>{const s=st(it.id);c[s||'new']++});return c}
 function renderHome(){
- const c=counts(),n=ITEMS.length;
+ renderTopics();const c=counts(),n=ITEMS.length;
  $('#hstats').innerHTML=[[c.right,'נפתרו נכון'],[c.wrong,'דורשות חזרה'],[c.right+c.wrong+c.seen,'נצפו מתוך '+n],[Math.round(c.right/n*100)+'%','מוכנות']].map(([b,s])=>`<div class="pill stat"><b>${b}</b><span>${s}</span></div>`).join('');
 }
 
 /* practice */
-function pool(){return ITEMS.filter(it=>(!year||yearOf(it)===year)&&(filter==='all'||(filter==='new'&&!['right','wrong'].includes(st(it.id)))||(filter==='wrong'&&st(it.id)==='wrong')))}
+function pool(){return ITEMS.filter(it=>(!year||yearOf(it)===year)&&(!topic||(it.topics||[]).includes(topic))&&(filter==='all'||(filter==='new'&&!['right','wrong'].includes(st(it.id)))||(filter==='wrong'&&st(it.id)==='wrong')))}
 function nextQ(){
  const p=pool();if(!p.length){cur=null;return}
  let c=p.filter(it=>!P.recent.includes(it.id));if(!c.length)c=p;
@@ -360,6 +371,7 @@ const imgs=(arr,alt)=>arr.map(([f,w,h])=>`<img src="img/${esc(f)}" width="${w}" 
 function qBlock(it,pre){
  const s=st(it.id);
  return `<div class="qhead"><span class="pill tag"><span class="st ${s}"></span>${esc(label(it))}</span><span class="mute" style="font-size:14px">${LBL[s]}</span></div>
+ ${(it.topics||[]).length?`<div class="qtp">${it.topics.map(t=>`<span>${esc(TOP[t]||t)}</span>`).join('')}</div>`:''}
  <div class="paper">${imgs(it.q,'שאלה')}</div>
  <div class="acts">
   <button class="pill btn" data-a="sol" data-id="${it.id}">הצג פתרון</button>
@@ -375,11 +387,17 @@ function qBlock(it,pre){
 }
 function renderQ(){
  const el=$('#pcard');
- if(!cur){el.innerHTML=`<div class="empty"><h2>אין כאן שאלות כרגע</h2><p class="mute">${filter==='wrong'?'אין שאלות שסימנתם כטעות. מעולה!':'פתרתם את כל השאלות בסינון הזה.'}</p><button class="pill btn" data-f2="all">לכל השאלות</button></div>`;return}
+ if(!cur){el.innerHTML=`<div class="empty"><h2>אין כאן שאלות כרגע</h2><p class="mute">${filter==='wrong'?'אין שאלות שסימנתם כטעות. מעולה!':'אין שאלות שמתאימות לסינון הזה. נסו נושא, שנה או מצב אחר.'}</p><button class="pill btn" data-f2="all">לכל השאלות</button></div>`;return}
  el.innerHTML=qBlock(cur,`<button class="pill btn acc grow" data-a="next" style="justify-content:center">השאלה הבאה ←</button>`);
 }
 $$('[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x===b));nextQ();renderQ()}));
 $('#yearSel').addEventListener('change',e=>{year=e.target.value;nextQ();renderQ()});
+$('#topicSel').addEventListener('change',e=>{topic=e.target.value;nextQ();renderQ()});
+function pickTopic(t){topic=t;$('#topicSel').value=t;filter='all';$$('[data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));nextQ();go('practice');renderQ()}
+function renderTopics(){const el=$('#tps');if(!el)return;
+ el.innerHTML=Object.entries(TOP).map(([k,l])=>{const its=ITEMS.filter(it=>(it.topics||[]).includes(k));if(!its.length)return '';const c=counts(its);
+  return `<button class="pill tp" data-tp="${k}"><b>${esc(l)}</b><span>${its.length} שאלות · ${c.right} נכון${c.wrong?` · ${c.wrong} לחזרה`:''}</span><div class="bar"><i style="width:${c.right/its.length*100}%;background:var(--ok)"></i><i style="width:${c.wrong/its.length*100}%;background:var(--bad)"></i></div></button>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(b)pickTopic(b.dataset.tp)});
 
 function mark(id,s){P.st[id]={s,t:Date.now()};save();refreshTags(id)}
 function refreshTags(id){
@@ -463,12 +481,13 @@ function renderMix(keep){
  if(!m){
   top.innerHTML=`<h2>מבחן מיקס</h2><p class="mute" style="margin:0">כל שאלה נלקחת ממבחן אחר ומשנה אחרת ככל האפשר. בחרו כמה שאלות:</p>
   <div class="mixset">${[3,4,5,6].map(n=>`<button class="pill btn${n===5?' on':''}" data-mn="${n}">${n} שאלות</button>`).join('')}
+  <select class="pill sel" id="mxTopic" aria-label="נושא למבחן"><option value="">כל הנושאים</option>${Object.entries(TOP).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select>
   <button class="pill btn" id="mxNew" aria-pressed="false">רק שאלות שלא פתרתי</button>
   <button class="pill btn acc" id="mxGo">צור מבחן ←</button></div>`;
   body.innerHTML='';let n=5,onlyNew=false;
   $$('[data-mn]').forEach(b=>b.onclick=()=>{n=+b.dataset.mn;$$('[data-mn]').forEach(x=>x.classList.toggle('on',x===b))});
   $('#mxNew').onclick=e=>{onlyNew=!onlyNew;e.currentTarget.classList.toggle('on',onlyNew);e.currentTarget.setAttribute('aria-pressed',onlyNew)};
-  $('#mxGo').onclick=()=>{P.mix={ids:makeMix(n,onlyNew),start:Date.now(),done:false};save();renderMix()};
+  $('#mxGo').onclick=()=>{P.mix={ids:makeMix(n,onlyNew,$('#mxTopic').value),start:Date.now(),done:false};save();renderMix()};
   clearInterval(tmr);return;
  }
  const its=m.ids.map(id=>BY[id]).filter(Boolean);
@@ -482,8 +501,8 @@ function renderMix(keep){
  if(keep&&body.children.length){its.forEach(it=>{const h=$(`#mq-${it.id} .qhead`);if(h){const s=st(it.id);h.querySelector('.st').className='st '+s;h.querySelector('.mute').textContent=LBL[s]}});return}
  body.innerHTML=its.map((it,i)=>`<div class="card mq" id="mq-${it.id}"><p class="qn">שאלה ${i+1}</p>${qBlock(it)}</div>`).join('');
 }
-function makeMix(n,onlyNew){
- let pool=ITEMS.filter(it=>!onlyNew||!['right'].includes(st(it.id)));
+function makeMix(n,onlyNew,tp){
+ let pool=ITEMS.filter(it=>(!onlyNew||!['right'].includes(st(it.id)))&&(!tp||(it.topics||[]).includes(tp)));
  pool=pool.sort(()=>Math.random()-.5);const out=[],ex=new Set(),yrs=new Set(),nums=new Map();
  for(const pass of [0,1,2]){for(const it of pool){if(out.length>=n)break;if(out.includes(it))continue;
   if(ex.has(it.exam))continue;if(pass===0&&(yrs.has(yearOf(it))||(nums.get(it.n)||0)>=1))continue;if(pass===1&&(nums.get(it.n)||0)>=2)continue;
@@ -545,7 +564,8 @@ $('#instBtn').addEventListener('click',()=>{if(dp){dp.prompt();dp=null;$('#instB
 
 /* boot */
 fetch('data.json').then(r=>r.json()).then(d=>{
- ITEMS=d.items;EX=d.exams;ITEMS.forEach(it=>BY[it.id]=it);
+ ITEMS=d.items;EX=d.exams;TOP=d.topics||{};
+ $('#topicSel').insertAdjacentHTML('beforeend',Object.entries(TOP).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join(''));ITEMS.forEach(it=>BY[it.id]=it);
  Object.values(EX).forEach(e=>{const m=e.d.match(/(\d+)\.(\d+)\.(\d+)/);e.sort=m?+(m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')):20230000});
  const yrs=[...new Set(ITEMS.map(yearOf))].sort().reverse();
  $('#yearSel').insertAdjacentHTML('beforeend',yrs.map(y=>`<option value="${y}">${y}</option>`).join(''));
