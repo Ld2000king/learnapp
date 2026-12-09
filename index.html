@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תרגול הסתברות 20021</title>
+<meta name="theme-color" content="#0e0e10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, tactile study buddy — calm while working, springy when you act
+   IDEA: an exam-paper workbench made of soft inflated clay; the questions are real scanned exam pages
+   PICTURE: floating clay die/bubbles behind the hero, a puffy wordmark, peeking eyes in the footer
+   COLOUR+TYPE: clay beige / glossy black, one red-orange accent; Heebo 800 headlines, Rubik 900 wordmark
+   LAYOUT: chips → hero with glass nav → active view → liquid edge → curtain footer */
+:root{color-scheme:light dark;--bg:light-dark(#d9d1c7,#0e0e10);--ink:light-dark(#18181a,#f1ede8);--mute:light-dark(#6b645c,#9b968f);--dot:light-dark(rgba(0,0,0,.13),rgba(255,255,255,.08));--clay:light-dark(#e4ddd4,#2a2a2d);--pill1:light-dark(#f6f2ed,#2c2c30);--pill2:light-dark(#d9d1c7,#131315);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));--psh:light-dark(rgba(90,70,50,.22),rgba(0,0,0,.6));--card:light-dark(#ece6de,#18181b);--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.09));--acc:#ff4a1c;--ok:light-dark(#1f8a4c,#3ccf7d);--bad:light-dark(#d33a1a,#ff6a45);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+main{position:relative;z-index:2;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.4px);background-size:22px 22px;padding-bottom:40px;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.pill{background:linear-gradient(180deg,var(--pill1),var(--pill2));border-radius:999px;border:0;box-shadow:inset 0 2px 1px var(--hi),inset 0 -4px 8px rgba(0,0,0,.1),0 12px 26px var(--psh),0 2px 4px rgba(0,0,0,.12)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;cursor:pointer;font-weight:700;transition:transform .35s var(--spring)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.94)}
+.btn:focus-visible,.navb:focus-visible,.tog:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn.dark{background:linear-gradient(180deg,#3a3a3f,#0b0b0c);color:#fff;box-shadow:inset 0 2px 1px rgba(255,255,255,.25),0 12px 24px rgba(0,0,0,.35)}
+.btn.acc{background:linear-gradient(180deg,#ff7a52,#e63a0f);color:#fff;box-shadow:inset 0 2px 1px rgba(255,255,255,.4),0 12px 24px rgba(230,58,15,.35)}
+.btn.on{background:linear-gradient(0deg,var(--pill1),var(--pill2));box-shadow:inset 0 2px 5px rgba(0,0,0,.14)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="puff" x="-25%" y="-30%" width="150%" height="180%" color-interpolation-filters="sRGB">
+ <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b"/>
+ <feSpecularLighting in="b" surfaceScale="9" specularConstant="1.15" specularExponent="26" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="44"/></feSpecularLighting>
+ <feComposite in="s" in2="SourceAlpha" operator="in" result="sIn"/>
+ <feDiffuseLighting in="b" surfaceScale="9" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+ <feComposite in="d" in2="SourceAlpha" operator="in" result="dIn"/>
+ <feBlend in="SourceGraphic" in2="dIn" mode="multiply" result="shade"/>
+ <feComposite in="sIn" in2="shade" operator="arithmetic" k2=".9" k3="1" result="lit"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="sh"/><feOffset in="sh" dy="14" result="sho"/>
+ <feFlood flood-color="#000" flood-opacity=".28"/><feComposite in2="sho" operator="in" result="shadow"/>
+ <feMerge><feMergeNode in="shadow"/><feMergeNode in="lit"/></feMerge>
+</filter>
+<filter id="puffs" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+ <feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="b"/>
+ <feSpecularLighting in="b" surfaceScale="5" specularConstant="1.1" specularExponent="24" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="44"/></feSpecularLighting>
+ <feComposite in="s" in2="SourceAlpha" operator="in" result="sIn"/>
+ <feDiffuseLighting in="b" surfaceScale="5" diffuseConstant="1.1" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+ <feComposite in="d" in2="SourceAlpha" operator="in" result="dIn"/>
+ <feBlend in="SourceGraphic" in2="dIn" mode="multiply" result="shade"/>
+ <feComposite in="sIn" in2="shade" operator="arithmetic" k2=".9" k3="1" result="lit"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="sh"/><feOffset in="sh" dy="7" result="sho"/>
+ <feFlood flood-color="#000" flood-opacity=".25"/><feComposite in2="sho" operator="in" result="shadow"/>
+ <feMerge><feMergeNode in="shadow"/><feMergeNode in="lit"/></feMerge>
+</filter></defs></svg>
+
+<main id="main">
+<style>
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:18px}
+.chip{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;font-size:14px;font-weight:500}
+.chip b{font-weight:800}
+.chip .lv{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(255,74,28,.18)}
+.hero{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:end;padding:56px 0 22px;isolation:isolate}
+.hero h1{font-weight:800;font-size:clamp(38px,6.4vw,78px);line-height:1;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mute);font-size:17px;max-width:46ch;margin:16px 0 0}
+.ctrl{display:grid;gap:14px;justify-items:end}
+.nav{position:relative;display:flex;padding:6px;gap:2px;background:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.05));backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-radius:999px;box-shadow:inset 0 1px 1px var(--hi),inset 0 0 0 1px var(--line),0 14px 30px var(--psh)}
+.navb{position:relative;z-index:1;border:0;background:none;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:15px;white-space:nowrap}
+.navb[aria-current=page]{color:var(--acc)}
+.ind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:999px;background:linear-gradient(0deg,var(--pill1),var(--pill2));box-shadow:inset 0 2px 5px rgba(0,0,0,.14),inset 0 -1px 1px var(--hi);transition:left .55s var(--spring),width .55s var(--spring)}
+.go{display:flex;align-items:center;gap:6px;padding:6px;padding-inline-start:20px;font-weight:700;cursor:pointer;border:0;min-height:58px;transition:transform .35s var(--spring)}
+.go:hover{transform:translateY(-2px)}.go:active{transform:scale(.95)}
+.go .arr{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#55555c,#0b0b0c 70%);color:#fff;box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 6px 12px rgba(0,0,0,.3);transition:transform .45s var(--spring)}
+.go:hover .arr{transform:rotate(-45deg)}
+.go small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.bub{position:absolute;z-index:-1;pointer-events:none;animation:fl 9s ease-in-out infinite;will-change:transform}
+.bub svg{display:block}
+@keyframes fl{50%{transform:translateY(-18px)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:34px}.ctrl{justify-items:stretch}.nav{overflow-x:auto;scrollbar-width:none}.navb{flex:1;padding:0 10px;font-size:14px}.bub{opacity:.55}.bub.big{display:none}.go{justify-content:space-between}}
+</style>
+<div class="wrap">
+ <div class="top">
+  <span class="pill chip"><b>הסתברות 20021</b> · מבחני עבר 2020–2024</span>
+  <span class="pill chip"><span class="lv"></span>ירושלים <b id="clock">--:--</b></span>
+ </div>
+ <header class="hero">
+  <div class="bub big" style="inset-inline-end:2%;top:-6px;animation-delay:-2s"><svg width="150" height="150" viewBox="-20 -20 150 150"><path fill-rule="evenodd" fill="var(--clay)" filter="url(#puff)" d="M4 55a51 51 0 1 0 102 0a51 51 0 1 0-102 0zM33 55a22 22 0 1 0 44 0a22 22 0 1 0-44 0z"/></svg></div>
+  <div class="bub" style="inset-inline-start:46%;top:18px;animation-delay:-5s"><svg width="70" height="70" viewBox="-10 -10 70 70"><circle cx="25" cy="25" r="22" fill="var(--acc)" filter="url(#puffs)"/></svg></div>
+  <div class="bub" style="inset-inline-start:-10px;bottom:-30px;animation-delay:-7s"><svg width="110" height="110" viewBox="-15 -15 110 110"><circle cx="40" cy="40" r="36" fill="var(--clay)" filter="url(#puff)"/></svg></div>
+  <div class="bub" style="inset-inline-end:34%;bottom:40px;animation-delay:-3s"><svg width="96" height="96" viewBox="-14 -14 96 96"><rect x="4" y="4" width="60" height="60" rx="18" fill="var(--clay)" filter="url(#puff)"/><g fill="var(--acc)"><circle cx="20" cy="20" r="6"/><circle cx="48" cy="20" r="6"/><circle cx="34" cy="34" r="6"/><circle cx="20" cy="48" r="6"/><circle cx="48" cy="48" r="6"/></g></svg></div>
+  <div>
+   <h1>מתרגלים הסתברות <em>עד שזה נדבק.</em></h1>
+   <p id="sub">שאלות אמיתיות ממבחני עבר, מעורבבות בין שנים ומועדים. פותרים, מצלמים, בודקים.</p>
+  </div>
+  <div class="ctrl">
+   <nav class="nav" id="nav" aria-label="מצבים">
+    <span class="ind" id="ind"></span>
+    <button class="navb" data-v="home">בית</button>
+    <button class="navb" data-v="practice">תרגול</button>
+    <button class="navb" data-v="mix">מבחן מיקס</button>
+    <button class="navb" data-v="progress">התקדמות</button>
+   </nav>
+   <button class="pill go" id="goNext" data-go="practice"><span><span id="goT">שאלה אקראית</span><small id="goS">מתוך כל המבחנים</small></span><span class="arr" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></span></button>
+  </div>
+ </header>
+</div>
+
+<style>
+.view{display:none;padding-top:18px}.view.on{display:block;animation:in .5s var(--spring)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.card{background:var(--card);border-radius:30px;box-shadow:inset 0 2px 1px var(--hi),0 18px 40px var(--psh);padding:clamp(16px,2.6vw,28px)}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.mute{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{padding:18px 20px;border-radius:26px}
+.stat b{display:block;font-size:clamp(28px,4vw,42px);line-height:1;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:14px;color:var(--mute)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.mode{display:grid;gap:8px;align-content:start;text-align:start;border:0;cursor:pointer;border-radius:30px;padding:24px;transition:transform .45s var(--spring)}
+.mode:hover{transform:translateY(-4px)}.mode:active{transform:scale(.97)}
+.mode h3{margin:0;font-size:22px;font-weight:800}.mode p{margin:0;color:var(--mute);font-size:15px}
+.mode .ic{width:54px;height:54px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.modes{grid-template-columns:1fr}}
+</style>
+<section class="view wrap" id="v-home">
+ <div class="stats" id="hstats"></div>
+ <div class="modes">
+  <button class="pill mode" data-go="practice"><svg class="ic" viewBox="-8 -8 70 70"><circle cx="27" cy="27" r="24" fill="var(--acc)" filter="url(#puffs)"/></svg><h3>מצב תרגול</h3><p>שאלה אחת בכל פעם, מכל השנים. מסננים לפי מה שעוד לא פתרתם או טעיתם בו.</p></button>
+  <button class="pill mode" data-go="mix"><svg class="ic" viewBox="-8 -8 70 70"><rect x="4" y="4" width="46" height="46" rx="14" fill="var(--clay)" filter="url(#puffs)"/></svg><h3>מבחן מיקס</h3><p>מחולל מבחן אקראי: כל שאלה ממבחן אחר, עם שעון ודף סיכום בסוף.</p></button>
+  <button class="pill mode" data-go="progress"><svg class="ic" viewBox="-8 -8 70 70"><path fill-rule="evenodd" fill="var(--clay)" filter="url(#puffs)" d="M3 27a24 24 0 1 0 48 0a24 24 0 1 0-48 0zM17 27a10 10 0 1 0 20 0a10 10 0 1 0-20 0z"/></svg><h3>התקדמות</h3><p>מפה של כל השאלות לפי מבחן. רואים מה פתרתם, מה טעיתם ומה נשאר.</p></button>
+ </div>
+</section>
+
+<style>
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tag{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;font-size:14px;font-weight:700}
+.st{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.st.right{background:var(--ok)}.st.wrong{background:var(--bad)}.st.seen{background:var(--mute)}
+.paper{background:#fff;border-radius:20px;padding:clamp(10px,2vw,22px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);display:grid;gap:10px;justify-items:center}
+:root[data-theme=dark] .paper,.paper.dk{filter:none}
+.paper img{display:block;width:100%;height:auto;max-width:860px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.acts .grow{flex:1}
+.sol{margin-top:16px;display:none}.sol.on{display:block}
+.sol h4,.chk h4{margin:0 0 10px;font-size:17px;font-weight:800}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filt .btn{min-height:44px;padding:0 16px;font-size:15px}
+.sel{min-height:44px;padding:0 16px;border:0;font-size:16px;font-weight:700;cursor:pointer}
+.chk{margin-top:16px;display:none}.chk.on{display:block}
+.ai-only{display:none}body.ai .ai-only{display:inline-flex}
+.tut{display:none;margin-top:16px;border-radius:24px;background:var(--bg);box-shadow:inset 0 2px 6px rgba(0,0,0,.08);padding:16px}.tut.on{display:block}
+.tut h4{margin:0 0 4px;font-size:17px;font-weight:800}
+.msgs{display:grid;gap:10px;margin:12px 0;max-height:520px;overflow:auto;padding:2px}
+.msg{padding:12px 16px;border-radius:20px;line-height:1.6;white-space:pre-wrap;overflow-x:auto}
+.msg.u{justify-self:start;background:linear-gradient(180deg,#3a3a3f,#0b0b0c);color:#fff;max-width:85%}
+.msg.a{justify-self:stretch;background:var(--card);box-shadow:0 6px 16px var(--psh)}
+.msg .katex-display{margin:.4em 0;overflow-x:auto;overflow-y:hidden;direction:ltr}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .btn{min-height:40px;padding:0 14px;font-size:14px}
+.askf{display:flex;gap:8px;margin-top:10px}.askf input{flex:1;min-height:48px;border:0;border-radius:999px;padding:0 18px;font-size:16px;background:var(--card);box-shadow:inset 0 2px 5px rgba(0,0,0,.12)}
+.askf input:focus-visible{outline:3px solid var(--acc)}
+.chkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+.shot{width:100%;border-radius:18px;display:block;box-shadow:0 10px 24px var(--psh)}
+.ver{border-radius:22px;padding:18px;background:var(--bg);box-shadow:inset 0 2px 6px rgba(0,0,0,.08)}
+.ver .vb{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:20px;margin-bottom:6px}
+.ver ul{margin:8px 0 0;padding-inline-start:20px}.ver li{margin:4px 0}
+.ver .live{white-space:pre-wrap;color:var(--mute);font-size:14px;max-height:180px;overflow:auto}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.empty{text-align:center;padding:40px 10px}
+@media(max-width:760px){.chkg{grid-template-columns:1fr}.acts .btn{flex:1 1 calc(50% - 10px);justify-content:center}}
+</style>
+<section class="view wrap" id="v-practice">
+ <div class="filt">
+  <button class="pill btn on" data-f="all">כל השאלות</button>
+  <button class="pill btn" data-f="new">עוד לא פתרתי</button>
+  <button class="pill btn" data-f="wrong">טעיתי בהן</button>
+  <select class="pill sel" id="yearSel" aria-label="שנה"><option value="">כל השנים</option></select>
+ </div>
+ <div class="card" id="pcard"></div>
+</section>
+
+<style>
+.mixset{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px}
+.mq{margin-top:22px}
+.mq .qn{font-size:22px;font-weight:800;margin:0 0 4px}
+.sum{display:grid;gap:10px;margin-top:12px}
+.sumr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 16px;border-radius:18px;background:var(--bg)}
+</style>
+<section class="view wrap" id="v-mix">
+ <div class="card" id="mixTop"></div>
+ <div id="mixBody"></div>
+</section>
+
+<style>
+.ring{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.ring svg{width:min(240px,52vw);height:auto;overflow:visible}
+.ring .pc{font:900 56px Rubik,sans-serif;fill:var(--ink)}
+.bar{height:16px;border-radius:99px;background:var(--bg);box-shadow:inset 0 2px 4px rgba(0,0,0,.12);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:14px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.ex{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ex .nm{font-weight:700;font-size:15px}.ex .nm small{display:block;color:var(--mute);font-weight:500}
+.qs{display:flex;flex-wrap:wrap;gap:8px}
+.qb{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-weight:800;font-size:15px;transition:transform .35s var(--spring)}
+.qb:hover{transform:translateY(-3px) scale(1.06)}
+.qb.right{background:linear-gradient(180deg,#5fd793,#1f8a4c);color:#fff}
+.qb.wrong{background:linear-gradient(180deg,#ff8a6a,#d33a1a);color:#fff}
+.qb.seen{color:var(--mute)}
+.danger{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+@media(max-width:760px){.ring{grid-template-columns:1fr;justify-items:center;text-align:center}.ex{grid-template-columns:1fr}}
+</style>
+<section class="view wrap" id="v-progress">
+ <div class="card ring" id="ring"></div>
+ <div class="card" style="margin-top:18px"><h2>כל השאלות לפי מבחן</h2><p class="mute" style="margin:0 0 8px">לחיצה על עיגול פותחת את השאלה במצב תרגול.</p><div id="exlist"></div>
+  <div class="danger" id="reset"></div></div>
+</section>
+
+<style>
+.wm{display:block;width:100%;height:auto;margin-top:40px;overflow:visible}
+.wm text{font:900 200px Rubik,sans-serif;fill:var(--clay)}
+.bbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 10px 10px 22px;padding-inline-start:22px;margin-top:10px}
+.bbar .so{display:flex;gap:8px}
+.ico{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer;border:0;transition:transform .4s var(--spring)}
+.ico:hover{transform:translateY(-3px) scale(1.08)}
+.tog{position:relative;width:78px;height:44px;border-radius:99px;border:0;cursor:pointer;background:linear-gradient(180deg,#0b0b0c,#2b2b30);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),0 1px 0 var(--hi)}
+.tog .kn{position:absolute;top:5px;inset-inline-start:5px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9d4cd);display:grid;place-items:center;color:#18181a;transition:inset-inline-start .55s var(--spring);box-shadow:0 4px 8px rgba(0,0,0,.4)}
+:root[data-theme=dark] .tog .kn{inset-inline-start:39px}
+.edge{position:absolute;left:0;right:0;bottom:-58px;width:100%;height:60px;pointer-events:none}
+</style>
+<div class="wrap">
+ <svg class="wm" viewBox="0 0 1000 230" aria-hidden="true"><text x="500" y="190" text-anchor="middle" textLength="960" lengthAdjust="spacingAndGlyphs" filter="url(#puff)">הסתברות</text></svg>
+ <div class="pill bbar">
+  <span style="font-weight:700;font-size:14px">© <span id="yr"></span> תרגול הסתברות · ליאב</span>
+  <div class="so">
+   <button class="pill ico" data-go="practice" aria-label="תרגול"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></button>
+   <button class="pill ico" data-go="progress" aria-label="התקדמות"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
+   <button class="pill ico" data-a="keys" aria-label="הגדרות Gemini"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+   <button class="tog" id="tog" aria-label="מצב כהה או בהיר"><span class="kn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span></button>
+  </div>
+ </div>
+</div>
+<svg class="edge" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path id="ef" fill="var(--bg)"/><path id="es" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+</main>
+
+<style>
+footer{position:sticky;bottom:0;z-index:1;background:#060607;color:#f1ede8;padding:110px 0 28px}
+footer.rel{position:relative}
+.fg{display:grid;grid-template-columns:1.3fr 1fr;gap:30px}
+.fl small{color:#8d8880;font-size:14px}
+.big{display:flex;align-items:center;gap:16px;font-weight:800;font-size:clamp(28px,4.6vw,54px);letter-spacing:-.02em;line-height:1.05;border:0;background:none;color:inherit;padding:8px 0 16px;cursor:pointer;border-bottom:2px solid #2a2a2d;width:100%;text-align:start}
+.big .ar{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a62,#e3370c);transition:transform .5s var(--spring)}
+.big:hover .ar{transform:rotate(-45deg) scale(1.06)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cols h5{margin:0 0 8px;color:#8d8880;font-size:14px;font-weight:500}
+.cols button{display:block;background:none;border:0;color:#f1ede8;padding:6px 0;min-height:36px;cursor:pointer;font-size:16px}
+.cols button:hover{color:var(--acc)}
+.fcard{position:relative;margin-top:110px;background:#ece4d8;border-radius:34px;padding:26px 20px 10px;color:#0b0b0c}
+.fcard svg.fw{display:block;width:100%;height:auto}
+.eyes{position:absolute;top:-62px;inset-inline-end:12%;display:flex;gap:6px}
+.eye{width:clamp(62px,9vw,96px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#e9e6e0 60%,#bdb7ae);box-shadow:0 10px 18px rgba(0,0,0,.4);display:grid;place-items:center;transform-origin:50% 100%;transition:transform .14s}
+.eye.blink{transform:scaleY(.08)}
+.iris{width:48%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff9b6e,#ff4a1c 55%,#a92a08);display:grid;place-items:center}
+.iris i{width:46%;aspect-ratio:1;border-radius:50%;background:#050505;box-shadow:inset 3px 3px 0 rgba(255,255,255,.7)}
+@media(max-width:760px){.fg{grid-template-columns:1fr}footer{padding-top:90px}}
+</style>
+<footer id="foot">
+ <div class="wrap">
+  <div class="fg">
+   <div class="fl"><small>המבחן מתקרב?</small>
+    <button class="big" data-go="mix">ליצור מבחן מיקס חדש <span class="ar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></span></button>
+   </div>
+   <div class="cols">
+    <div><h5>מצבים</h5><button data-go="practice">תרגול</button><button data-go="mix">מבחן מיקס</button><button data-go="progress">התקדמות</button></div>
+    <div><h5>מקורות</h5><button data-go="progress" id="fsrc">מבחנים</button><button data-a="keys">חיבור Gemini</button><button id="instBtn" hidden>התקנה כאפליקציה</button></div>
+   </div>
+  </div>
+  <div class="fcard">
+   <div class="eyes" id="eyes"><div class="eye"><div class="iris"><i></i></div></div><div class="eye"><div class="iris"><i></i></div></div></div>
+   <svg class="fw" viewBox="0 0 1000 190" aria-hidden="true"><text x="500" y="168" text-anchor="middle" textLength="970" lengthAdjust="spacingAndGlyphs" style="font:900 190px Rubik,sans-serif;fill:#0b0b0c">20021</text></svg>
+  </div>
+ </div>
+</footer>
+
+<style>.lb{position:fixed;inset:0;z-index:50;background:rgba(6,6,7,.92);overflow:auto;display:none;padding:56px 10px 20px}.lb.on{display:block}.lb img{display:block;width:min(1000px,200vw);max-width:none;height:auto;margin:0 auto;background:#fff;border-radius:10px}.lbx{position:fixed;top:10px;inset-inline-end:10px;z-index:51}.paper img{cursor:zoom-in}</style>
+<div class="lb" id="lb" role="dialog" aria-label="תמונה מוגדלת"><button class="pill ico lbx" id="lbx" aria-label="סגור">✕</button><img id="lbi" alt=""></div>
+<style>.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:rgba(6,6,7,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.modal.on{display:grid}.modal .card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;position:relative}.modal .x{position:absolute;top:14px;inset-inline-end:14px}</style>
+<div class="modal" id="keys" role="dialog" aria-modal="true" aria-label="חיבור Gemini"><div class="card"><button class="pill ico x" id="keysX" aria-label="סגור">✕</button><div id="keysBody"></div></div></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const root=document.documentElement;
+const KEY='prob20021.v1';
+let P={st:{},mix:null,recent:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.st)P=Object.assign(P,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+try{const t=localStorage.getItem(KEY+'.theme');if(t)root.dataset.theme=t}catch(e){}
+let ITEMS=[],EX={},BY={},filter='all',year='',cur=null;
+const yearOf=it=>EX[it.exam].t.slice(0,4);
+const label=it=>EX[it.exam].t+' · שאלה '+it.n;
+const st=id=>(P.st[id]||{}).s||'';
+const LBL={right:'נפתרה נכון',wrong:'טעיתי',seen:'נצפתה','':'חדשה'};
+
+/* clock */
+const fmt=new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
+const tick=()=>{$('#clock').textContent=fmt.format(new Date())};tick();setInterval(tick,15000);
+$('#yr').textContent=new Date().getFullYear();
+
+/* nav indicator */
+const nav=$('#nav'),ind=$('#ind');
+const place=el=>{if(!el)return;ind.style.left=el.offsetLeft+'px';ind.style.width=el.offsetWidth+'px'};
+const active=()=>$('.navb[aria-current=page]');
+$$('.navb').forEach(b=>{b.addEventListener('mouseenter',()=>place(b));b.addEventListener('click',()=>go(b.dataset.v))});
+nav.addEventListener('mouseleave',()=>place(active()));
+const navRO=new ResizeObserver(()=>place(active()));navRO.observe(nav);
+
+/* routing */
+const VIEWS=['home','practice','mix','progress'];
+function show(v,noScroll){
+ if(!VIEWS.includes(v))v='home';
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ $$('.navb').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ place(active());
+ if(v==='home')renderHome();if(v==='practice'&&!cur)nextQ();if(v==='practice')renderQ();if(v==='mix')renderMix();if(v==='progress')renderProg();
+ if(!noScroll)$('#nav').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){if(b.dataset.go==='practice'&&b.id==='goNext'){nextQ();}go(b.dataset.go)}});
+
+/* stats */
+function counts(list=ITEMS){const c={right:0,wrong:0,seen:0,new:0};list.forEach(it=>{const s=st(it.id);c[s||'new']++});return c}
+function renderHome(){
+ const c=counts(),n=ITEMS.length;
+ $('#hstats').innerHTML=[[c.right,'נפתרו נכון'],[c.wrong,'דורשות חזרה'],[c.right+c.wrong+c.seen,'נצפו מתוך '+n],[Math.round(c.right/n*100)+'%','מוכנות']].map(([b,s])=>`<div class="pill stat"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+/* practice */
+function pool(){return ITEMS.filter(it=>(!year||yearOf(it)===year)&&(filter==='all'||(filter==='new'&&!['right','wrong'].includes(st(it.id)))||(filter==='wrong'&&st(it.id)==='wrong')))}
+function nextQ(){
+ const p=pool();if(!p.length){cur=null;return}
+ let c=p.filter(it=>!P.recent.includes(it.id));if(!c.length)c=p;
+ cur=c[Math.floor(Math.random()*c.length)];
+ P.recent=[cur.id,...P.recent.filter(x=>x!==cur.id)].slice(0,Math.min(40,Math.floor(ITEMS.length/2)));
+ if(!st(cur.id)){P.st[cur.id]={s:'seen',t:Date.now()}}save();
+}
+const imgs=(arr,alt)=>arr.map(([f,w,h])=>`<img src="img/${esc(f)}" width="${w}" height="${h}" loading="lazy" alt="${esc(alt)}">`).join('');
+function qBlock(it,pre){
+ const s=st(it.id);
+ return `<div class="qhead"><span class="pill tag"><span class="st ${s}"></span>${esc(label(it))}</span><span class="mute" style="font-size:14px">${LBL[s]}</span></div>
+ <div class="paper">${imgs(it.q,'שאלה')}</div>
+ <div class="acts">
+  <button class="pill btn" data-a="sol" data-id="${it.id}">הצג פתרון</button>
+  <button class="pill btn dark" data-a="cam" data-id="${it.id}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>צלם ובדוק</button>
+  <button class="pill btn" data-a="help" data-id="${it.id}" style="color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/></svg>עזרה</button>
+  <button class="pill btn" data-a="right" data-id="${it.id}" style="color:var(--ok)">✓ פתרתי נכון</button>
+  <button class="pill btn" data-a="wrong" data-id="${it.id}" style="color:var(--bad)">✗ טעיתי</button>
+  ${pre||''}
+ </div>
+ <div class="chk" id="chk-${it.id}"></div>
+ <div class="tut" id="tut-${it.id}"></div>
+ <div class="sol" id="sol-${it.id}"><h4>הפתרון הרשמי</h4><div class="paper" data-sol="${it.id}"></div></div>`;
+}
+function renderQ(){
+ const el=$('#pcard');
+ if(!cur){el.innerHTML=`<div class="empty"><h2>אין כאן שאלות כרגע</h2><p class="mute">${filter==='wrong'?'אין שאלות שסימנתם כטעות. מעולה!':'פתרתם את כל השאלות בסינון הזה.'}</p><button class="pill btn" data-f2="all">לכל השאלות</button></div>`;return}
+ el.innerHTML=qBlock(cur,`<button class="pill btn acc grow" data-a="next" style="justify-content:center">השאלה הבאה ←</button>`);
+}
+$$('[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x===b));nextQ();renderQ()}));
+$('#yearSel').addEventListener('change',e=>{year=e.target.value;nextQ();renderQ()});
+
+function mark(id,s){P.st[id]={s,t:Date.now()};save();refreshTags(id)}
+function refreshTags(id){
+ if(cur&&cur.id===id&&$('#v-practice.on'))renderQPreserve(id);
+ if($('#v-mix.on'))renderMix(true);
+}
+function renderQPreserve(id){const tut=$('#tut-'+id);const sol=$('#sol-'+id),open=sol&&sol.classList.contains('on'),chk=$('#chk-'+id),ch=chk&&chk.innerHTML;renderQ();if(open)toggleSol(id,true);if(ch){const c=$('#chk-'+id);c.innerHTML=ch;c.classList.add('on')}if(tut&&tut.innerHTML){$('#tut-'+id).replaceWith(tut)}}
+function toggleSol(id,force){
+ const s=$('#sol-'+id);if(!s)return;const on=force??!s.classList.contains('on');s.classList.toggle('on',on);
+ const box=s.querySelector('[data-sol]');if(on&&!box.innerHTML)box.innerHTML=imgs(BY[id].s,'פתרון');
+ $$(`[data-a=sol][data-id="${id}"]`).forEach(b=>b.textContent=on?'הסתר פתרון':'הצג פתרון');
+ if(on&&!st(id))mark(id,'seen');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(b){const id=b.dataset.id,a=b.dataset.a;
+  if(a==='sol')toggleSol(id);
+  else if(a==='right'||a==='wrong')mark(id,a);
+  else if(a==='next'){nextQ();renderQ();$('#pcard').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='cam'){camFor=id;$('#cam').value='';$('#cam').click()}
+  else if(a==='ai')runCheck(id);
+  else if(a==='help')openTutor(id);
+  else if(a==='ask')ask(id,b.dataset.ask);
+  else if(a==='apply'){mark(id,b.dataset.s)}
+ }
+ const f2=e.target.closest('[data-f2]');if(f2){$('[data-f=all]').click()}
+ const qb=e.target.closest('[data-q]');if(qb){cur=BY[qb.dataset.q];go('practice');renderQ()}
+});
+
+/* zoom */
+document.addEventListener('click',e=>{const im=e.target.closest('.paper img');if(im){$('#lbi').src=im.src;$('#lb').classList.add('on')}else if(e.target.closest('#lbx')||e.target.id==='lb'){$('#lb').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('on')});
+/* photo check */
+let camFor=null;const shots={};
+$('#cam').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f||!camFor)return;const id=camFor;
+ const blob=await shrink(f);shots[id]=blob;const url=URL.createObjectURL(blob);
+ const box=$('#chk-'+id);box.classList.add('on');
+ box.innerHTML=`<h4>הפתרון שלך</h4><div class="chkg"><img class="shot" src="${url}" alt="צילום הפתרון שלך"><div class="ver" id="ver-${id}">${hasKey()?`<p style="margin:0 0 12px">Gemini ישווה את הצילום לפתרון הרשמי ויגיד מה נכון ואיפה טעית.</p><button class="pill btn acc" data-a="ai" data-id="${id}">בדוק את הפתרון</button><button class="pill btn" data-a="cam" data-id="${id}" style="margin-inline-start:8px">צילום אחר</button>`:`<p style="margin:0 0 12px">לבדיקה אוטומטית צריך לחבר מפתח Gemini חינמי. בינתיים, השוו את הצילום לפתרון הרשמי שנפתח למטה וסמנו ✓ או ✗.</p><button class="pill btn acc" data-a="keys">חיבור Gemini</button>`}</div></div>`;
+ if(!hasKey())toggleSol(id,true);
+ box.scrollIntoView({behavior:'smooth',block:'start'});
+});
+function shrink(f){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
+async function runCheck(id){
+ const v=$('#ver-'+id),it=BY[id];if(!v||!shots[id])return;if(!hasKey()){openKeys();return}
+ v.innerHTML=`<div class="vb">בודק…</div><div class="live" id="live-${id}">מעיין בשאלה, בפתרון הרשמי ובצילום שלך</div>`;
+ try{
+  const qn=it.q.length;let sl=it.s;
+  const blobs=await Promise.all([...it.q,...sl].map(([f])=>fetch('img/'+f).then(r=>r.blob())));
+  blobs.push(shots[id]);
+  const prompt=`אתה בודק מבחנים בקורס הסתברות (20021). מצורפות תמונות בסדר הזה:
+1) ${qn} תמונות של נוסח השאלה (מבחן: ${EX[it.exam].t}, שאלה ${it.n}).
+2) ${sl.length} תמונות של הפתרון הרשמי.
+3) תמונה אחרונה: צילום של הפתרון בכתב יד של הסטודנט.
+המשימה: השווה את הפתרון של הסטודנט לפתרון הרשמי, סעיף אחר סעיף. הסטודנט אולי פתר רק חלק מהסעיפים — בדוק רק מה שהוא כתב. תשובה שקולה מתמטית נחשבת נכונה גם אם בדרך אחרת. אם הצילום לא קריא או לא קשור לשאלה, החזר unreadable.
+החזר JSON בלבד, בעברית, במבנה:
+{"verdict":"correct|partial|incorrect|unreadable","score":0-100,"summary":"משפט או שניים","parts":[{"part":"א","ok":true,"note":"הסבר קצר; אם שגוי — מה הטעות ומה התשובה הנכונה"}],"tip":"טיפ אחד לשיפור"}`;
+  const txt=await gem([{role:'user',parts:[{text:prompt},...await parts(blobs)]}],true);
+  let out;try{out=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch(_){out={verdict:'unreadable',summary:txt.slice(0,400)}}
+  showVerdict(id,out);
+ }catch(err){
+  v.innerHTML=`<p style="margin:0">${esc(gemErr(err))}</p><div class="acts"><button class="pill btn" data-a="ai" data-id="${id}">נסו שוב</button></div>`;
+  toggleSol(id,true);
+ }
+}
+function showVerdict(id,o){
+ const v=$('#ver-'+id);if(!v)return;o=o||{};
+ const map={correct:['נכון!','var(--ok)','right'],partial:['נכון חלקית','#e0a100','wrong'],incorrect:['יש טעות','var(--bad)','wrong'],unreadable:['לא הצלחתי לקרוא','var(--mute)','']};
+ const [t,c,s]=map[o.verdict]||map.unreadable;
+ const parts=Array.isArray(o.parts)?o.parts:[];
+ v.innerHTML=`<div class="vb" style="color:${c}">${t}${typeof o.score==='number'?` · ${Math.max(0,Math.min(100,Math.round(o.score)))}/100`:''}</div>
+ <p style="margin:0">${esc(o.summary||'')}</p>
+ ${parts.length?`<ul>${parts.map(p=>`<li><b style="color:${p.ok?'var(--ok)':'var(--bad)'}">${p.ok?'✓':'✗'} ${esc(p.part||'')}</b> ${esc(p.note||'')}</li>`).join('')}</ul>`:''}
+ ${o.tip?`<p class="note"><b>טיפ:</b> ${esc(o.tip)}</p>`:''}
+ <div class="acts">${s?`<button class="pill btn" data-a="apply" data-s="${s}" data-id="${id}">סמן כ${s==='right'?'נכון':'טעות'}</button>`:''}<button class="pill btn" data-a="cam" data-id="${id}">צילום אחר</button><button class="pill btn" data-a="sol" data-id="${id}">${$('#sol-'+id)?.classList.contains('on')?'הסתר פתרון':'הצג פתרון'}</button></div>`;
+}
+
+/* mix exam */
+let tmr=null;
+function renderMix(keep){
+ const top=$('#mixTop'),body=$('#mixBody');const m=P.mix;
+ if(!m){
+  top.innerHTML=`<h2>מבחן מיקס</h2><p class="mute" style="margin:0">כל שאלה נלקחת ממבחן אחר ומשנה אחרת ככל האפשר. בחרו כמה שאלות:</p>
+  <div class="mixset">${[3,4,5,6].map(n=>`<button class="pill btn${n===5?' on':''}" data-mn="${n}">${n} שאלות</button>`).join('')}
+  <button class="pill btn" id="mxNew" aria-pressed="false">רק שאלות שלא פתרתי</button>
+  <button class="pill btn acc" id="mxGo">צור מבחן ←</button></div>`;
+  body.innerHTML='';let n=5,onlyNew=false;
+  $$('[data-mn]').forEach(b=>b.onclick=()=>{n=+b.dataset.mn;$$('[data-mn]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#mxNew').onclick=e=>{onlyNew=!onlyNew;e.currentTarget.classList.toggle('on',onlyNew);e.currentTarget.setAttribute('aria-pressed',onlyNew)};
+  $('#mxGo').onclick=()=>{P.mix={ids:makeMix(n,onlyNew),start:Date.now(),done:false};save();renderMix()};
+  clearInterval(tmr);return;
+ }
+ const its=m.ids.map(id=>BY[id]).filter(Boolean);
+ const el=()=>{const s=Math.floor(((m.end||Date.now())-m.start)/1000);return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+ top.innerHTML=`<div class="qhead" style="margin:0"><div><h2>${m.done?'סיכום המבחן':'המבחן שלך'}</h2><p class="mute" style="margin:0">${its.length} שאלות מ־${new Set(its.map(yearOf)).size} שנים שונות. מומלץ: 36 דקות לשאלה.</p></div>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill tag timer" id="tmr">${el()}</span>${m.done?'':`<button class="pill btn acc" id="mxEnd">סיימתי</button>`}<button class="pill btn" id="mxReset">מבחן חדש</button></div></div>
+ ${m.done?`<div class="sum">${its.map((it,i)=>`<div class="sumr"><span><b>שאלה ${i+1}</b> · ${esc(label(it))}</span><span style="display:flex;align-items:center;gap:8px"><span class="st ${st(it.id)}"></span>${LBL[st(it.id)]}</span></div>`).join('')}</div>`:''}`;
+ $('#mxReset').onclick=()=>{P.mix=null;save();renderMix()};
+ const end=$('#mxEnd');if(end)end.onclick=()=>{m.done=true;m.end=Date.now();save();renderMix();$('#mixTop').scrollIntoView({behavior:'smooth'})};
+ clearInterval(tmr);if(!m.done)tmr=setInterval(()=>{const t=$('#tmr');if(t)t.textContent=el()},1000);
+ if(keep&&body.children.length){its.forEach(it=>{const h=$(`#mq-${it.id} .qhead`);if(h){const s=st(it.id);h.querySelector('.st').className='st '+s;h.querySelector('.mute').textContent=LBL[s]}});return}
+ body.innerHTML=its.map((it,i)=>`<div class="card mq" id="mq-${it.id}"><p class="qn">שאלה ${i+1}</p>${qBlock(it)}</div>`).join('');
+}
+function makeMix(n,onlyNew){
+ let pool=ITEMS.filter(it=>!onlyNew||!['right'].includes(st(it.id)));
+ pool=pool.sort(()=>Math.random()-.5);const out=[],ex=new Set(),yrs=new Set(),nums=new Map();
+ for(const pass of [0,1,2]){for(const it of pool){if(out.length>=n)break;if(out.includes(it))continue;
+  if(ex.has(it.exam))continue;if(pass===0&&(yrs.has(yearOf(it))||(nums.get(it.n)||0)>=1))continue;if(pass===1&&(nums.get(it.n)||0)>=2)continue;
+  out.push(it);ex.add(it.exam);yrs.add(yearOf(it));nums.set(it.n,(nums.get(it.n)||0)+1)}}
+ return out.map(it=>it.id);
+}
+
+/* progress */
+function renderProg(){
+ const c=counts(),n=ITEMS.length,pr=c.right/n,pw=c.wrong/n,ps=c.seen/n;
+ const R=86,C=2*Math.PI*R;
+ $('#ring').innerHTML=`<svg viewBox="-30 -30 260 260" role="img" aria-label="${Math.round(pr*100)} אחוז נפתרו נכון"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--clay)" stroke-width="30" filter="url(#puff)"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--acc)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C}" transform="rotate(-90 100 100)" style="transition:stroke-dasharray .8s var(--spring)"/><text class="pc" x="100" y="118" text-anchor="middle">${Math.round(pr*100)}%</text></svg>
+ <div><h2>${c.right} מתוך ${n} שאלות נפתרו נכון</h2><p class="mute" style="margin:0 0 14px">${c.wrong?`${c.wrong} שאלות מחכות לחזרה. `:''}${c.new} שאלות עוד לא נפתחו.</p>
+ <div class="bar"><i style="width:${pr*100}%;background:var(--ok)"></i><i style="width:${pw*100}%;background:var(--bad)"></i><i style="width:${ps*100}%;background:var(--mute);opacity:.5"></i></div>
+ <div class="leg"><span><span class="st right"></span>נכון ${c.right}</span><span><span class="st wrong"></span>טעיתי ${c.wrong}</span><span><span class="st seen"></span>נצפו ${c.seen}</span><span><span class="st"></span>חדשות ${c.new}</span></div>
+ <div class="acts">${c.wrong?`<button class="pill btn dark" id="goWrong">לתרגל את הטעויות</button>`:''}<button class="pill btn" data-go="mix">מבחן מיקס</button></div></div>`;
+ const gw=$('#goWrong');if(gw)gw.onclick=()=>{go('practice');$('[data-f=wrong]').click()};
+ const order=Object.keys(EX).sort((a,b)=>EX[b].sort-EX[a].sort);
+ $('#exlist').innerHTML=order.map(k=>{const its=ITEMS.filter(it=>it.exam==k);const cc=counts(its);
+  return `<div class="ex"><div class="nm">${esc(EX[k].t)}<small>${esc(EX[k].d)} · ${cc.right}/${its.length} נכון</small></div><div class="qs">${its.map(it=>`<button class="pill qb ${st(it.id)}" data-q="${it.id}" aria-label="שאלה ${it.n}, ${LBL[st(it.id)]}">${it.n}</button>`).join('')}</div></div>`}).join('');
+ $('#reset').innerHTML=`<button class="pill btn" id="rs1">איפוס התקדמות</button>`;
+ $('#rs1').onclick=()=>{$('#reset').innerHTML=`<span>למחוק את כל הסימונים? אי אפשר לבטל.</span><button class="pill btn" id="rsY" style="color:var(--bad)">כן, למחוק</button><button class="pill btn" id="rsN">ביטול</button>`;
+  $('#rsY').onclick=()=>{P={st:{},mix:null,recent:[]};save();renderProg()};$('#rsN').onclick=renderProg};
+}
+
+/* theme toggle with liquid blob */
+const blob=(cx,cy,r,ph)=>{const p=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2;const k=1+.17*Math.sin(3*a+ph)+.09*Math.sin(5*a-ph*1.7)+.05*Math.sin(9*a+ph*.6);p.push((cx+Math.cos(a)*r*k).toFixed(1)+'px '+(cy+Math.sin(a)*r*k).toFixed(1)+'px')}return 'polygon('+p.join(',')+')'};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('#tog').addEventListener('click',e=>{
+ const isDark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+ const next=isDark?'light':'dark';const setT=()=>{root.dataset.theme=next;try{localStorage.setItem(KEY+'.theme',next)}catch(_){}};
+ if(!document.startViewTransition||reduce){setT();return}
+ const r=e.currentTarget.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))*1.45;
+ const fr=[];for(let i=0;i<=15;i++){const t=i/15,s=t*t*(3-2*t);fr.push({clipPath:blob(cx,cy,Math.max(1,R*s),t*5)})}
+ const vt=document.startViewTransition(setT);vt.ready.then(()=>root.animate(fr,{duration:1000,easing:'cubic-bezier(.6,0,.35,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+});
+
+/* liquid edge + curtain footer */
+const foot=$('#foot'),ef=$('#ef'),es=$('#es');
+const fRO=new ResizeObserver(()=>foot.classList.toggle('rel',foot.offsetHeight>innerHeight*.95));fRO.observe(foot);
+const drips=[[180,1],[430,.7],[690,1.25],[880,.6]];
+function edge(t){
+ const fr=foot.getBoundingClientRect();const prog=Math.max(0,Math.min(1,(innerHeight-fr.top)/Math.max(1,fr.height)));
+ let d='M0 0',ln='';for(let x=0;x<=1000;x+=20){let y=8+Math.sin(x/90+t/700)*4+Math.sin(x/37-t/500)*2;for(const[c,s]of drips)y+=prog*34*s*Math.exp(-((x-c)**2)/(2*(26*s)**2));d+=` L${x} ${y.toFixed(1)}`;ln+=(x?' L':'M')+`${x} ${y.toFixed(1)}`}
+ ef.setAttribute('d',d+' L1000 0 Z');es.setAttribute('d',ln);
+}
+if(reduce)edge(0);else{const loop=t=>{edge(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+
+/* eyes */
+const eyes=$$('.eye');
+addEventListener('pointermove',e=>{eyes.forEach(ey=>{const r=ey.getBoundingClientRect(),a=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2)),m=r.width*.2;ey.firstElementChild.style.transform=`translate(${(Math.cos(a)*m).toFixed(1)}px,${(Math.sin(a)*m).toFixed(1)}px)`})},{passive:true});
+if(!reduce)setInterval(()=>{eyes.forEach(e=>e.classList.add('blink'));setTimeout(()=>eyes.forEach(e=>e.classList.remove('blink')),140)},4000);
+
+/* PWA */
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').then(r=>{navigator.serviceWorker.ready.then(w=>w.active&&w.active.postMessage('cache-all'))}).catch(()=>{})}catch(e){}}
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#instBtn').hidden=false});
+$('#instBtn').addEventListener('click',()=>{if(dp){dp.prompt();dp=null;$('#instBtn').hidden=true}});
+
+/* boot */
+fetch('data.json').then(r=>r.json()).then(d=>{
+ ITEMS=d.items;EX=d.exams;ITEMS.forEach(it=>BY[it.id]=it);
+ Object.values(EX).forEach(e=>{const m=e.d.match(/(\d+)\.(\d+)\.(\d+)/);e.sort=m?+(m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')):20230000});
+ const yrs=[...new Set(ITEMS.map(yearOf))].sort().reverse();
+ $('#yearSel').insertAdjacentHTML('beforeend',yrs.map(y=>`<option value="${y}">${y}</option>`).join(''));
+ $('#sub').textContent=`${ITEMS.length} שאלות אמיתיות מ־${Object.keys(EX).length} מבחני עבר (${yrs.at(-1)}–${yrs[0]}), מעורבבות בין שנים ומועדים. פותרים, מצלמים, בודקים.`;
+ $('#fsrc').textContent=`${Object.keys(EX).length} מבחנים · ${ITEMS.length} שאלות`;
+ show(location.hash.slice(1)||'home',true);
+}).catch(()=>{$('#sub').textContent='לא הצלחתי לטעון את מאגר השאלות. רעננו את הדף.'});
+
+/* AI tutor */
+const chats={},busy={};
+const QUICK=[['רמז קטן','תן לי רמז קטן להתחלה, בלי לפתור ובלי לגלות את התשובה.'],['איך מתחילים?','איך ניגשים לשאלה הזו? איזה נושא ואיזה כלים מהקורס רלוונטיים? בלי לפתור.'],['הסבר את הפתרון','הסבר לי את הפתרון הרשמי צעד אחר צעד, ולמה עושים כל צעד.'],['שאלה דומה','תן לי שאלה דומה חדשה לתרגול באותו נושא, בלי פתרון. אחר כך אוכל לשלוח לך תשובה לבדיקה.']];
+function openTutor(id){
+ const t=$('#tut-'+id);if(!t)return;const on=!t.classList.contains('on');t.classList.toggle('on',on);
+ if(on&&!t.innerHTML){t.innerHTML=`<h4>עזרה מ-Gemini</h4><p class="note" style="margin:0">${hasKey()?'Gemini רואה את השאלה ואת הפתרון הרשמי. בקש רמז אם אתה רוצה לפתור לבד.':'כדי להשתמש בעוזר צריך לחבר מפתח Gemini חינמי. <button class="pill btn acc" data-a="keys" style="margin-top:8px">חיבור Gemini</button>'}</p><div class="msgs" id="msgs-${id}"></div><div class="chips">${QUICK.map(([l,q])=>`<button class="pill btn" data-a="ask" data-id="${id}" data-ask="${esc(q)}">${l}</button>`).join('')}</div><form class="askf" data-f="${id}"><input id="in-${id}" placeholder="שאל כל דבר על השאלה…" aria-label="שאלה לעוזר" autocomplete="off"><button class="pill btn dark" aria-label="שלח">שלח</button></form>`;
+  t.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=$('#in-'+id);const v=i.value.trim();if(v){i.value='';ask(id,v)}});}
+ if(on)t.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function bubble(id,role,text){const m=document.createElement('div');m.className='msg '+(role==='user'?'u':'a');m.textContent=text;$('#msgs-'+id).appendChild(m);return m}
+function mathify(el){try{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}
+let ctxImgs={};
+async function ask(id,q){
+ if(busy[id])return;if(!hasKey()){openKeys();return}const it=BY[id];busy[id]=true;
+ const c=chats[id]||(chats[id]=[]);c.push({role:'user',content:q});bubble(id,'user',q);
+ const a=bubble(id,'assistant','חושב…');const box=$('#msgs-'+id);box.scrollTop=box.scrollHeight;
+ try{
+  if(!ctxImgs[id])ctxImgs[id]=await Promise.all([...it.q,...it.s].map(([f])=>fetch('img/'+f).then(r=>r.blob())));
+  const sys=`אתה מתרגל (TA) סבלני בקורס הסתברות 20021 במכון הטכנולוגי חולון. הסטודנט מתכונן למבחן.
+מצורפות תמונות: ${it.q.length} של נוסח השאלה (${EX[it.exam].t}, שאלה ${it.n}) ו-${it.s.length} של הפתרון הרשמי (לרוב בכתב יד).
+כללים: ענה בעברית, קצר וממוקד. כשמבקשים רמז — אל תגלה את התשובה. נוסחאות כתוב ב-LaTeX בין $...$ (או $$...$$ לשורה נפרדת). אם הפתרון הרשמי נראה שגוי או לא קריא, אמור זאת.`;
+  const img=await parts(ctxImgs[id]);
+  const contents=c.map((m,i)=>i===0?{role:'user',parts:[{text:sys+'\n\nהשאלה של הסטודנט: '+m.content},...img]}:{role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]});
+  const out=await gem(contents,false);
+  a.textContent=out;c.push({role:'assistant',content:out});mathify(a);
+ }catch(err){c.pop();a.textContent=gemErr(err)}
+ busy[id]=false;box.scrollTop=box.scrollHeight;
+}
+/* Gemini (free API key, stored only in this browser) */
+const GK=KEY+'.gemini';
+let G={key:'',model:''};try{G=Object.assign(G,JSON.parse(localStorage.getItem(GK)||'{}'))}catch(e){}
+const hasKey=()=>!!G.key;
+const saveG=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}document.body.classList.toggle('ai',hasKey());if(hasKey())$$('.tut>.note').forEach(n=>n.textContent='Gemini רואה את השאלה ואת הפתרון הרשמי. בקש רמז אם אתה רוצה לפתור לבד.')};
+saveG();
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+async function parts(blobs){return Promise.all(blobs.map(async b=>({inline_data:{mime_type:b.type||'image/jpeg',data:await b64(b)}})))}
+function gemErr(e){const s=e&&e.status;return s===400||s===401||s===403?'מפתח ה-Gemini לא תקין. אפשר לעדכן אותו בהגדרות (⚙ למטה).':s===429?'הגעת למגבלת השימוש החינמית של Gemini לרגע. נסה שוב בעוד דקה.':s===404?'המודל שנבחר לא זמין. בחר מודל אחר בהגדרות.':'משהו השתבש בחיבור ל-Gemini. נסה שוב.'}
+async function gem(contents,json){
+ const r=await fetch(API+'models/'+encodeURIComponent(G.model||'gemini-2.5-flash')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':G.key},body:JSON.stringify({contents,generationConfig:json?{responseMimeType:'application/json',temperature:.2}:{temperature:.4}})});
+ if(!r.ok){const e=new Error('gemini '+r.status);e.status=r.status;throw e}
+ const d=await r.json();const p=((d.candidates||[])[0]||{}).content;
+ const t=((p&&p.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
+ if(!t){const e=new Error('empty');e.status=0;throw e}return t;
+}
+async function listModels(key){
+ const r=await fetch(API+'models?pageSize=1000',{headers:{'x-goog-api-key':key}});
+ if(!r.ok){const e=new Error('list');e.status=r.status;throw e}
+ const d=await r.json();
+ const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(m.name)&&!/embed|tts|image|live|audio|aqa|learnlm|robotics|computer/i.test(m.name)).map(m=>({id:m.name.replace('models/',''),label:m.displayName||m.name}));
+ const ver=id=>{const m=id.match(/(\d+(?:\.\d+)?)/);return m?+m[1]:0};
+ const rank=id=>(/flash/.test(id)&&!/lite/.test(id)?3:/flash/.test(id)?2:/pro/.test(id)?1:0)*100+ver(id)*10-(/preview|exp/.test(id)?5:0);
+ return ms.sort((a,b)=>rank(b.id)-rank(a.id));
+}
+function openKeys(){renderKeys();$('#keys').classList.add('on');setTimeout(()=>{const i=$('#gkey');if(i&&!G.key)i.focus()},50)}
+function renderKeys(msg){
+ $('#keysBody').innerHTML=`<h2 style="font-size:28px">חיבור Gemini</h2>
+ <p class="mute" style="margin:0 0 14px">העוזר ובדיקת הצילום עובדים עם מפתח API חינמי של Google Gemini. המפתח נשמר רק בדפדפן הזה ולא נשלח לשום מקום חוץ מגוגל.</p>
+ <ol style="margin:0 0 16px;padding-inline-start:20px;line-height:1.9"><li>פתח את <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc);font-weight:700">Google AI Studio ↗</a> והתחבר עם חשבון גוגל.</li><li>לחץ <b>Create API key</b> והעתק את המפתח.</li><li>הדבק אותו כאן ולחץ <b>חבר</b>.</li></ol>
+ <form id="kform" class="askf" style="margin:0"><input id="gkey" type="password" autocomplete="off" spellcheck="false" dir="ltr" placeholder="AIza…" aria-label="מפתח Gemini API" value="${esc(G.key)}"><button class="pill btn dark" id="kshow" type="button" aria-label="הצג או הסתר מפתח">👁</button></form>
+ <div class="acts"><button class="pill btn acc" id="ksave">חבר</button>${G.key?`<button class="pill btn" id="kdel" style="color:var(--bad)">נתק ומחק מפתח</button>`:''}</div>
+ <div id="kmodel" style="margin-top:14px"></div>
+ <p class="note" id="kmsg">${msg?esc(msg):G.key?'מחובר ✓':''}</p>
+ <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p>`;
+ $('#kshow').onclick=()=>{const i=$('#gkey');i.type=i.type==='password'?'text':'password'};
+ $('#kform').onsubmit=e=>{e.preventDefault();$('#ksave').click()};
+ $('#ksave').onclick=async()=>{const k=$('#gkey').value.trim();if(!k){$('#kmsg').textContent='הדבק קודם את המפתח.';return}
+  $('#kmsg').textContent='בודק את המפתח…';
+  try{const ms=await listModels(k);G.key=k;if(!G.model||!ms.some(m=>m.id===G.model))G.model=(ms[0]||{}).id||'gemini-2.5-flash';saveG();renderKeys('מחובר ✓ אפשר להתחיל.');showModels(ms)}
+  catch(e){$('#kmsg').textContent=e.status===400||e.status===403||e.status===401?'המפתח לא תקין. בדוק שהעתקת את כולו.':'לא הצלחתי להתחבר לגוגל. בדוק אינטרנט ונסה שוב.'}};
+ const del=$('#kdel');if(del)del.onclick=()=>{G={key:'',model:''};saveG();renderKeys('המפתח נמחק מהדפדפן.')};
+ if(G.key)listModels(G.key).then(showModels).catch(()=>{});
+}
+function showModels(ms){
+ const el=$('#kmodel');if(!el||!ms.length)return;
+ el.innerHTML=`<label style="display:block;font-weight:700;margin-bottom:6px" for="gmodel">מודל</label><select class="pill sel" id="gmodel" style="width:100%">${ms.map(m=>`<option value="${esc(m.id)}"${m.id===G.model?' selected':''}>${esc(m.label)} · ${esc(m.id)}</option>`).join('')}</select><p class="note">מומלץ מודל Flash: מהיר ועם מכסה חינמית גדולה יותר.</p>`;
+ $('#gmodel').onchange=e=>{G.model=e.target.value;saveG()};
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-a=keys]'))openKeys();else if(e.target.closest('#keysX')||e.target.id==='keys')$('#keys').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#keys').classList.remove('on')});
+}
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</body>
+</html>
