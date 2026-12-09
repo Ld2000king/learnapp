@@ -89,7 +89,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <div class="wrap">
  <div class="top">
-  <span class="pill chip"><b>הסתברות 20021</b> · מבחני עבר 2020–2024</span>
+  <span class="pill chip"><b>הסתברות 20021</b> · <span id="yrs">מבחני עבר 2020–2026</span></span>
   <span class="pill chip"><span class="lv"></span>ירושלים <b id="clock">--:--</b></span>
  </div>
  <header class="hero">
@@ -575,6 +575,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  const yrs=[...new Set(ITEMS.map(yearOf))].sort().reverse();
  $('#yearSel').insertAdjacentHTML('beforeend',yrs.map(y=>`<option value="${y}">${y}</option>`).join(''));
  $('#sub').textContent=`${ITEMS.length} שאלות אמיתיות מ־${Object.keys(EX).length} מבחני עבר (${yrs.at(-1)}–${yrs[0]}), מעורבבות בין שנים ומועדים. פותרים, מצלמים, בודקים.`;
+ $('#yrs').textContent=`מבחני עבר ${yrs.at(-1)}–${yrs[0]}`;
  $('#fsrc').textContent=`${Object.keys(EX).length} מבחנים · ${ITEMS.length} שאלות`;
  show(location.hash.slice(1)||'home',true);
 }).catch(()=>{$('#sub').textContent='לא הצלחתי לטעון את מאגר השאלות. רעננו את הדף.'});
