@@ -480,7 +480,7 @@ async function runCheck(id){
 המשימה: השווה את הפתרון של הסטודנט לפתרון הרשמי, סעיף אחר סעיף. הסטודנט אולי פתר רק חלק מהסעיפים — בדוק רק מה שהוא כתב. תשובה שקולה מתמטית נחשבת נכונה גם אם בדרך אחרת. אם הצילום לא קריא או לא קשור לשאלה, החזר unreadable.
 החזר JSON בלבד, בעברית, במבנה:
 {"verdict":"correct|partial|incorrect|unreadable","score":0-100,"summary":"משפט או שניים","parts":[{"part":"א","ok":true,"note":"הסבר קצר; אם שגוי — מה הטעות ומה התשובה הנכונה"}],"tip":"טיפ אחד לשיפור"}`;
-  const txt=await gem([{role:'user',parts:[{text:prompt},...await parts(blobs)]}],true);
+  const txt=await gem([{role:'user',parts:[{text:prompt},...await parts(blobs)]}],true,t=>{const l=$('#live-'+id);if(l)l.textContent='Gemini כותב…'});
   let out;try{out=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch(_){out={verdict:'unreadable',summary:txt.slice(0,400)}}
   showVerdict(id,out);flag('photo');
  }catch(err){
@@ -678,7 +678,7 @@ async function ask(id,q){
 כללים: ענה בעברית, קצר וממוקד. כשמבקשים רמז — אל תגלה את התשובה. נוסחאות כתוב ב-LaTeX בין $...$ (או $$...$$ לשורה נפרדת). אם הפתרון הרשמי נראה שגוי או לא קריא, אמור זאת.`;
   const img=await parts(ctxImgs[id]);
   const contents=c.map((m,i)=>i===0?{role:'user',parts:[{text:sys+'\n\nהשאלה של הסטודנט: '+m.content},...img]}:{role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]});
-  const out=await gem(contents,false);
+  const out=await gem(contents,false,t=>{a.textContent=t;box.scrollTop=box.scrollHeight});
   a.textContent=out;c.push({role:'assistant',content:out});mathify(a);flag('ai');
  }catch(err){c.pop();a.textContent=gemErr(err)}
  busy[id]=false;box.scrollTop=box.scrollHeight;
@@ -703,19 +703,27 @@ async function parts(blobs,cap=14){let all=[];for(const b of blobs){try{all.push
 function gemErr(e){const st=e&&e.status,d=e&&e.detail?` (${st||''} ${String(e.detail).slice(0,160)})`:(st?` (${st})`:'');
  const m=st===400&&/API key|API_KEY/i.test(e.detail||'')||st===401||st===403?'מפתח ה-Gemini לא תקין או חסום. אפשר לעדכן אותו בהגדרות (⚙ למטה).':st===429?'הגעת למגבלת השימוש החינמית של Gemini. נסה שוב בעוד דקה, או בחר מודל Flash אחר בהגדרות.':st===404?'המודל שנבחר לא זמין. בחר מודל אחר בהגדרות (⚙ למטה).':st===503||st===500?'השרתים של Gemini עמוסים כרגע. נסה שוב בעוד רגע.':st===-2?'Gemini לא ענה תוך 90 שניות. נסה שוב, או בחר מודל Flash מהיר יותר בהגדרות (⚙ למטה).':st===-1?'אין חיבור ל-Gemini (בדוק אינטרנט, או חוסם פרסומות שחוסם את googleapis.com).':st===0?'Gemini לא החזיר תשובה לשאלה הזו. נסה לנסח אחרת או לבחור מודל אחר.':'משהו השתבש בחיבור ל-Gemini.';
  return m+d}
-async function gem(contents,json,model,tries=2){
- let r;
- const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);
- try{r=await fetch(API+'models/'+encodeURIComponent(model||G.model||'gemini-2.5-flash')+':generateContent',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':G.key},body:JSON.stringify({contents,generationConfig:json?{responseMimeType:'application/json',temperature:.2}:{temperature:.4}})})}
- catch(x){clearTimeout(tm);const e=new Error('net');e.status=x&&x.name==='AbortError'?-2:-1;throw e}
- clearTimeout(tm);
- if(!r.ok){
-  if((r.status===503||r.status===500)&&tries>1){await new Promise(z=>setTimeout(z,1500));return gem(contents,json,model,tries-1)}
-  let msg='';try{msg=((await r.json()).error||{}).message||''}catch(_){}
+function genCfg(json,think){const g=json?{responseMimeType:'application/json',temperature:.2}:{temperature:.4};const m=G.model||'';
+ if(think){if(/gemini-2\.5/.test(m))g.thinkingConfig={thinkingBudget:/pro/.test(m)?256:0};else if(/gemini-[3-9]/.test(m))g.thinkingConfig={thinkingLevel:'low'}}return g}
+// streamed call: keeps the connection alive on iOS and shows text as it arrives
+async function gem(contents,json,onText,tries=2,think=true){
+ const ac=new AbortController();let tm=setTimeout(()=>ac.abort(),120000),r;
+ try{r=await fetch(API+'models/'+encodeURIComponent(G.model||'gemini-2.5-flash')+':streamGenerateContent?alt=sse',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':G.key},body:JSON.stringify({contents,generationConfig:genCfg(json,think)})})}
+ catch(x){clearTimeout(tm);if(tries>1){await new Promise(z=>setTimeout(z,1200));return gem(contents,json,onText,tries-1,think)}const e=new Error('net');e.status=x&&x.name==='AbortError'?-2:-1;e.detail=x&&x.message||'';throw e}
+ if(!r.ok){clearTimeout(tm);let msg='';try{msg=((await r.json()).error||{}).message||''}catch(_){}
+  if(r.status===400&&think&&/think/i.test(msg))return gem(contents,json,onText,tries,false);
+  if((r.status===503||r.status===500)&&tries>1){await new Promise(z=>setTimeout(z,1500));return gem(contents,json,onText,tries-1,think)}
   const e=new Error('gemini '+r.status);e.status=r.status;e.detail=msg;throw e}
- const d=await r.json();const c=(d.candidates||[])[0]||{};const p=c.content;
- const t=((p&&p.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
- if(!t){const e=new Error('empty');e.status=0;e.detail=c.finishReason||(d.promptFeedback&&d.promptFeedback.blockReason)||'';throw e}return t;
+ let text='',buf='',fin='';const rd=r.body.getReader(),dec=new TextDecoder();
+ try{for(;;){const {done,value}=await rd.read();if(done)break;clearTimeout(tm);tm=setTimeout(()=>ac.abort(),60000);
+  buf+=dec.decode(value,{stream:true});let k;
+  while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;
+   try{const d=JSON.parse(line.slice(5));const c=(d.candidates||[])[0]||{};fin=c.finishReason||fin;
+    const t=((c.content&&c.content.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
+    if(t){text+=t;onText&&onText(text)}}catch(_){}}}}
+ catch(x){clearTimeout(tm);if(text)return text;const e=new Error('net');e.status=x&&x.name==='AbortError'?-2:-1;e.detail=x&&x.message||'';throw e}
+ clearTimeout(tm);
+ if(!text){const e=new Error('empty');e.status=0;e.detail=fin;throw e}return text;
 }
 async function listModels(key){
  const r=await fetch(API+'models?pageSize=1000',{headers:{'x-goog-api-key':key}});
@@ -735,7 +743,7 @@ function renderKeys(msg){
  <div class="acts"><button class="pill btn acc" id="ksave">חבר</button>${G.key?`<button class="pill btn" id="kdel" style="color:var(--bad)">נתק ומחק מפתח</button>`:''}</div>
  <div id="kmodel" style="margin-top:14px"></div>
  <p class="note" id="kmsg">${msg?esc(msg):G.key?'מחובר ✓':''}</p>
- <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v7</p>`;
+ <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v8</p>`;
  $('#kshow').onclick=()=>{const i=$('#gkey');i.type=i.type==='password'?'text':'password'};
  $('#kform').onsubmit=e=>{e.preventDefault();$('#ksave').click()};
  $('#ksave').onclick=async()=>{const k=$('#gkey').value.trim();if(!k){$('#kmsg').textContent='הדבק קודם את המפתח.';return}
