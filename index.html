@@ -150,6 +150,16 @@ h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
 .step .lab{display:inline-block;font-weight:800;color:var(--acc);margin-inline-end:6px}
 .step .katex,.msg .katex{direction:ltr;unicode-bidi:isolate}
 .step .katex-display{margin:.4em 0;overflow-x:auto;overflow-y:hidden;direction:ltr}
+.dq{font-size:17px;line-height:1.7;margin:6px 0 14px;white-space:pre-wrap}
+.dq .katex,.dopt .katex{direction:ltr;unicode-bidi:isolate}
+.dopt .katex{font-size:1.3em}
+.dopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dopt{justify-content:flex-start;text-align:start;min-height:56px;padding:8px 14px;font-weight:700;gap:12px}
+.dopt .dl{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);font-size:14px}
+.dopt.ok{background:linear-gradient(180deg,#5fd793,#1f8a4c);color:#fff}.dopt.ok .dl{background:rgba(255,255,255,.25)}
+.dopt.bad{background:linear-gradient(180deg,#ff8a6a,#d33a1a);color:#fff}.dopt.bad .dl{background:rgba(255,255,255,.25)}
+.dopt:disabled{cursor:default;transform:none}
+@media(max-width:600px){.dopts{grid-template-columns:1fr}}
 .tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .tp{display:grid;gap:8px;text-align:start;border:0;cursor:pointer;border-radius:24px;padding:16px 18px;transition:transform .4s var(--spring)}
 .tp:hover{transform:translateY(-3px)}.tp:active{transform:scale(.97)}
@@ -162,6 +172,7 @@ h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.modes{grid-template-columns:1fr}}
 </style>
 <section class="view wrap" id="v-home">
+ <div class="card" id="daily" style="margin-bottom:18px"></div>
  <div class="stats" id="hstats"></div>
  <div class="pill lvl" id="lvl"></div>
  <div class="modes">
@@ -380,7 +391,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 /* stats */
 function counts(list=ITEMS){const c={right:0,wrong:0,seen:0,new:0};list.forEach(it=>{const s=st(it.id);c[s||'new']++});return c}
 function renderHome(){
- renderTopics();renderLevel();const c=counts(),n=ITEMS.length;
+ renderDaily();renderTopics();renderLevel();const c=counts(),n=ITEMS.length;
  $('#hstats').innerHTML=[[c.right,'נפתרו נכון'],[c.wrong,'דורשות חזרה'],[c.right+c.wrong+c.seen,'נצפו מתוך '+n],[Math.round(c.right/n*100)+'%','מוכנות']].map(([b,s])=>`<div class="pill stat"><b>${b}</b><span>${s}</span></div>`).join('');
 }
 
@@ -599,7 +610,7 @@ let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$
 $('#instBtn').addEventListener('click',()=>{if(dp){dp.prompt();dp=null;$('#instBtn').hidden=true}});
 
 /* boot */
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('help.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,hp])=>{HELP=hp||{};
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('help.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('daily.json').then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,hp,dq])=>{HELP=hp||{};DAILY=dq||[];
  ITEMS=d.items;EX=d.exams;TOP=d.topics||{};SUB=d.subs||{};TYP=d.types||{};TL=Object.assign({},TOP,TYP);Object.entries(SUB).forEach(([k,v])=>TL[k]=v.l);
  $('#topicSel').insertAdjacentHTML('beforeend',topicOptions());ITEMS.forEach(it=>BY[it.id]=it);
  Object.values(EX).forEach(e=>{const m=e.d.match(/(\d+)\.(\d+)\.(\d+)/);e.sort=m?+(m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')):20230000});
@@ -612,6 +623,25 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('help.json').then(r=>r.o
  show(location.hash.slice(1)||'home',true);
 }).catch(()=>{$('#sub').textContent='לא הצלחתי לטעון את מאגר השאלות. רעננו את הדף.'});
 
+/* daily question */
+let DAILY=[];
+const dKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date());
+const dNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,11,13))/864e5)};
+function dToday(){const k=dKey(),n=((dNum(k)%DAILY.length)+DAILY.length)%DAILY.length,q=DAILY[n];
+ let seed=n*2654435761%4294967296;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+ const opts=[q.a,...q.w].map((t,i)=>({t,ok:i===0}));for(let i=3;i>0;i--){const j=Math.floor(rnd()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+ return {k,q,opts}}
+function dStreak(){P.daily=P.daily||{};let k=dKey(),n=0;if(!(P.daily[k]&&P.daily[k].ok)){const d=new Date(Date.now()-864e5);k=dKey(d)}
+ let t=Date.parse(k+'T12:00:00Z');for(;;){const kk=dKey(new Date(t));if(P.daily[kk]&&P.daily[kk].ok){n++;t-=864e5}else break}return n}
+function renderDaily(){const el=$('#daily');if(!el||!DAILY.length)return;P.daily=P.daily||{};const {k,q,opts}=dToday(),ans=P.daily[k],s=dStreak();
+ const [y,m,d]=k.split('-');
+ el.innerHTML=`<div class="qhead" style="margin-bottom:8px"><div><h2 style="margin:0">שאלה יומית</h2><p class="mute" style="margin:2px 0 0;font-size:14px">${d}.${m}.${y} · ${esc(TL[q.tp]||'')}</p></div><span class="pill tag">רצף: ${s} ${s===1?'יום':'ימים'}</span></div>
+ <div class="dq">${esc(q.q)}</div>
+ <div class="dopts">${opts.map((o,i)=>{const cls=ans?(o.ok?' ok':(ans.c===i?' bad':'')):'';return `<button class="pill btn dopt${cls}" data-dopt="${i}"${ans?' disabled':''}><span class="dl">${'אבגד'[i]}</span><span>${esc(o.t)}</span></button>`}).join('')}</div>
+ ${ans?`<div class="step" style="margin-top:14px"><span class="lab" style="color:${ans.ok?'var(--ok)':'var(--bad)'}">${ans.ok?'נכון!':'לא הפעם.'}</span>${esc(q.e)}</div><p class="note">שאלה חדשה תחכה לך מחר.</p>`:`<p class="note">פתור על דף ורק אז בחר תשובה. יש ניסיון אחד ביום.</p>`}`;
+ mathify(el)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dopt]');if(!b||b.disabled)return;const {k,opts}=dToday();P.daily=P.daily||{};if(P.daily[k])return;
+ const i=+b.dataset.dopt;P.daily[k]={c:i,ok:opts[i].ok,t:Date.now()};save();renderDaily();checkAch()});
 /* levels + achievements */
 const LV=['מטבע לא הוגן','קובייה עם פאה חסרה','מאורע ריק (בינתיים)','ניסוי ברנולי ראשון','כמעט בלתי תלוי','מרחב מדגם מתרחב','מותנה בקפה','פואסון מתחיל','גאומטרי עקשן','בינומי במגמת עלייה','תוחלת חיובית','שונות בשליטה','סטיית תקן מעל הממוצע','מעגל בטור, לב במקביל','בייס בגרסת פרו','חוק המספרים הגדולים','משפט הגבול המרכזי','כמעט בוודאות','הסתברות 1','ליאב מקבל 100'];
 const PER=8;
@@ -645,6 +675,8 @@ const ACH=[
  ['mix','M','שרדתי את המיקס','סיימת מבחן מיקס.',()=>P.fl.mix],
  ['mixp','M+','מיקס מושלם','מבחן מיקס שכל שאלותיו נכונות.',()=>P.fl.mixp],
  ['night','☾','הסתברות אחרי חצות','פתרת נכון בין 00:00 ל־05:00.',()=>P.fl.night],
+ ['d1','☀','שאלת היום הראשונה','ענית נכון על שאלה יומית.',()=>Object.values(P.daily||{}).some(x=>x.ok)],
+ ['d7','7','שבוע של ידע, לא של מזל','7 ימים ברצף של שאלה יומית נכונה.',()=>dStreak()>=7],
  ['ai','?','ביקשתי רמז ולא התביישתי','השתמשת בעוזר הבינה המלאכותית.',()=>P.fl.ai],
  ['photo','◉','צילמתי, בדקתי, שרדתי','בדקת פתרון מצילום.',()=>P.fl.photo]
 ];
@@ -771,7 +803,7 @@ function renderKeys(msg){
  <div class="acts"><button class="pill btn acc" id="ksave">חבר</button>${G.key?`<button class="pill btn" id="kdel" style="color:var(--bad)">נתק ומחק מפתח</button>`:''}</div>
  <div id="kmodel" style="margin-top:14px"></div>
  <p class="note" id="kmsg">${msg?esc(msg):G.key?'מחובר ✓':''}</p>
- <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v11</p>`;
+ <p class="note">בשכבה החינמית גוגל עשויה להשתמש בתוכן ששולחים (שאלות וצילומים) לשיפור המוצרים שלה.</p><p class="note" style="opacity:.6">גרסת אתר: v12</p>`;
  $('#kshow').onclick=()=>{const i=$('#gkey');i.type=i.type==='password'?'text':'password'};
  $('#kform').onsubmit=e=>{e.preventDefault();$('#ksave').click()};
  $('#ksave').onclick=async()=>{const k=$('#gkey').value.trim();if(!k){$('#kmsg').textContent='הדבק קודם את המפתח.';return}
